@@ -1,0 +1,1 @@
+# qc-vendor-web
