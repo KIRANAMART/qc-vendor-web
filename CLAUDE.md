@@ -3,23 +3,33 @@
 Vendor portal. Release 1 is minimal: vendor orders and inventory. Later: franchise partner accounts, settlements, invoices, delivery-boy management.
 
 ## Status
-Empty repo. The Next.js skeleton comes in **KAN-62 (APP-2)**; until then there is no code to run.
+KAN-62 (APP-2) added the skeleton: Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, design system `@kiranamart/tokens` + `@kiranamart/ui-web`, a portal shell (sidebar, mobile menu) with Overview, Orders and Inventory placeholders, `/api/health`, Dockerfile and CI. The dev deploy (GHCR push, Helm values, Argo CD, HTTPS) is KAN-74. Vendor login comes with the vendor auth ticket.
 
-## Commands (planned, pnpm + Node 22, same as qc-admin-web)
+## Commands (pnpm 10, Node 22)
 | Task | Command |
 |---|---|
-| Install | `pnpm install` |
-| Run | `pnpm dev` |
-| Build | `pnpm build` |
-| Type check / lint | `pnpm typecheck`, `pnpm lint` |
-| **Tests** | none yet; Vitest + Playwright are added with the skeleton |
+| Install | `pnpm install` (needs a classic GitHub token with `read:packages` in `~/.npmrc`) |
+| Run (dev) | `pnpm dev` then open http://localhost:3000 |
+| Build | `pnpm build` (Next `standalone` output) |
+| Type check | `pnpm typecheck` |
+| Lint / format | `pnpm lint` (oxlint), `pnpm format` (oxfmt) |
+| **Unit tests** | `pnpm test` (Vitest + Testing Library, files `src/**/*.test.ts(x)`) |
+| **Smoke tests** | `pnpm test:e2e` (Playwright, `e2e/`; builds and starts the app on 127.0.0.1:3300 with `SITE_URL=https://vendor.example.test`) |
+| Docker image | `DOCKER_BUILDKIT=1 docker build --secret id=npmrc,src=$HOME/.npmrc -t qc-vendor-web:local .` then `docker run --rm -p 3300:3000 -e SITE_URL=http://localhost:3300 qc-vendor-web:local` |
 
-Update this table when APP-2 lands.
+CI (`.github/workflows/pr-checks.yml`): governance, `quality / Node quality (lint, typecheck, test, build)` (shared `node-quality.yml@v1` with GitHub Packages), "Playwright smoke" and "Docker image (build + health check)". All are required on `main`.
+
+## Structure
+- Portal pages in the `(portal)` route group (shell layout: `src/components/shell/`). Modules come from one registry, `src/config/modules.ts`; the sidebar, mobile menu and overview cards are built from it.
+- Feature code in `src/features/<module>/`: `components/` one component per file, `api/` one hook per operation (`use-create-x.ts`, `use-update-x.ts`, `use-delete-x.ts`, `use-x-list.ts`), `schemas/` zod per entity. Create and edit share one form component.
+- The portal is private: `robots.txt` always disallows and every page sends `noindex, nofollow`.
+- `src/proxy.ts` adds `X-Request-Id` and security headers. Full rules: [docs/structure.md](docs/structure.md).
 
 ## Rules
-- Next.js (App Router, TypeScript), UI from `@qc/ui-web` and `@qc/tokens`.
-- Backend access only through the generated `/vendor/v1` API client.
+- UI only from `@kiranamart/ui-web` and `@kiranamart/tokens` (docs that say `@qc/...` mean these). Don't restyle components or add colours locally; change qc-design-system.
+- Backend access only through the generated `/vendor/v1` API client `@kiranamart/api-vendor`.
 - A vendor sees only its own orders, stock, customers and money. Never trust a vendor id from the client; the backend scopes data.
+- The repo `.npmrc` holds only the registry line; never commit a token.
 
 ## How we work (all KiranaMart repos)
 - Every change starts from a Jira ticket in project **KAN** (kiranamartshop.atlassian.net).
