@@ -19,6 +19,8 @@ KAN-62 (APP-2) added the skeleton: Next.js 16 (App Router), React 19, TypeScript
 
 CI (`.github/workflows/pr-checks.yml`): governance, `quality / Node quality (lint, typecheck, test, build)` (shared `node-quality.yml@v1` with GitHub Packages), "Playwright smoke" and "Docker image (build + health check)". All are required on `main`.
 
+Images (KAN-28): the PR job `image / Image (build, scan, sign)` builds the image and fails on CRITICAL vulnerabilities; `.github/workflows/image.yml` pushes to `ghcr.io/kiranamart/qc-vendor-web` on main and `v*` tags (tag = commit SHA), signs it with cosign keyless and attaches the SBOM. Shared workflow: qc-ci-templates `container-image.yml`.
+
 ## Structure
 - Portal pages in the `(portal)` route group (shell layout: `src/components/shell/`). Modules come from one registry, `src/config/modules.ts`; the sidebar, mobile menu and overview cards are built from it.
 - Feature code in `src/features/<module>/`: `components/` one component per file, `api/` one hook per operation (`use-create-x.ts`, `use-update-x.ts`, `use-delete-x.ts`, `use-x-list.ts`), `schemas/` zod per entity. Create and edit share one form component.
