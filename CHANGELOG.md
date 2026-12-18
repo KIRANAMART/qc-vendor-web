@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.0](https://github.com/KIRANAMART/qc-vendor-web/compare/v0.1.0...v0.2.0) (2026-12-18)
+
+
+### Features
+
+* **KAN-28:** build, scan, push and sign the container image ([#11](https://github.com/KIRANAMART/qc-vendor-web/issues/11)) ([aad6e36](https://github.com/KIRANAMART/qc-vendor-web/commit/aad6e367374e12e92ed7544a5ab8cc3418ab1641))
+
 ## 0.1.0 (2026-12-14)
 
 
