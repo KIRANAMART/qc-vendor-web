@@ -4,13 +4,17 @@
 ```
 src/
   app/                         routes only: thin pages that compose feature components
+    (auth)/                    sign-in screens (KAN-169): login, forgot-password, reset-password, set-password
     (portal)/                  vendor pages inside the shell (sidebar + top bar)
-      layout.tsx               later protected by vendor login
+      layout.tsx               requireVendorUser(): signed-in vendor user, menu from their permissions
       page.tsx                 overview
       orders/page.tsx          orders (placeholder)
       inventory/page.tsx       inventory (placeholder)
-    (later) (auth)/login/      vendor login
+      staff/                   owner only: list, new, [id]/edit (KAN-169)
+    api/auth/*                 login, refresh, logout, password/forgot, password/reset (httpOnly cookies)
+    api/backend/[...path]      browser -> /vendor/v1 proxy that adds the token
     api/health/route.ts        probe for Docker HEALTHCHECK and Kubernetes
+    forbidden.tsx              403 page for a role that can't open a page
     layout.tsx                 <html lang="en-IN">, fonts, globals.css, metadata (noindex)
     not-found.tsx  robots.ts   robots.txt always "Disallow: /" (private portal)
   config/
@@ -27,15 +31,18 @@ src/
   lib/
     nav/is-active.ts           which nav link is the current page
     security/headers.ts        security headers + request id (used by proxy.ts)
-    (later) api/               @kiranamart/api-vendor client (VENDOR_API_URL), same pattern as qc-admin-web
-  proxy.ts                     X-Request-Id + security headers on every response
+    auth/                      config (cookies, AUTH_MODE), session (cookies, requireVendorUser, requirePermission),
+                               guard (proxy rules), permissions, adapters mock | laravel, password policy
+    api/                       @kiranamart/api-vendor: backend.ts (server), browser-client.ts, forward-to-backend.ts,
+                               mock-backend.ts (AUTH_MODE=mock), api-error, unwrap, session-expired (401 -> refresh)
+  proxy.ts                     X-Request-Id + security headers; signed-out visitors -> /login?next=
   styles/globals.css           Tailwind + design system CSS only
 e2e/                           Playwright smoke tests on the production build
 ```
 
 ## Adding a module
-1. Add it to `src/config/modules.ts` (code, label, summary, href, icon). The sidebar, mobile menu and overview cards pick it up.
-2. Add the route `src/app/(portal)/<module>/page.tsx` (thin: `PageHeader` + feature components).
+1. Add it to `src/config/modules.ts` (code, label, summary, href, icon, backend `permission`, section). The sidebar, mobile menu and overview cards pick it up, only for users with that permission.
+2. Add the route `src/app/(portal)/<module>/page.tsx` (thin: `await requirePermission('<code>', path)`, `PageHeader` + feature components).
 3. Put its code in `src/features/<module>/` (components, api hooks one per operation, schemas).
 
 ## SOLID in practice

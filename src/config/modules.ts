@@ -1,15 +1,19 @@
-import { LayoutDashboard, type LucideIcon, Package, ShoppingBag } from 'lucide-react';
+import { LayoutDashboard, type LucideIcon, Package, ShoppingBag, Users } from 'lucide-react';
 
 // One registry for the vendor portal's modules: the sidebar, mobile menu and overview cards
-// are all built from it, so a new module is added here once.
-// Later (vendor auth ticket): each module gets a permission and a release flag, like qc-admin-web.
+// are all built from it, so a new module is added here once. `permission` (KAN-169) hides a
+// module from users without that backend permission; the page itself also refuses them (403).
 export type VendorModule = {
-  code: 'overview' | 'orders' | 'inventory';
+  code: 'overview' | 'orders' | 'inventory' | 'staff';
   label: string;
   /** One line shown on the overview card. */
   summary: string;
   href: string;
   icon: LucideIcon;
+  /** Backend permission code (KAN-163 VendorRole); none = every signed-in user. */
+  permission?: string;
+  /** Sidebar group: main modules on top, store settings under "Settings". */
+  section: 'main' | 'settings';
 };
 
 export const VENDOR_MODULES: readonly VendorModule[] = [
@@ -18,21 +22,36 @@ export const VENDOR_MODULES: readonly VendorModule[] = [
     label: 'Overview',
     summary: 'Your store at a glance.',
     href: '/',
-    icon: LayoutDashboard
+    icon: LayoutDashboard,
+    section: 'main'
   },
   {
     code: 'orders',
     label: 'Orders',
     summary: 'New, packed and delivered orders for your store.',
     href: '/orders',
-    icon: ShoppingBag
+    icon: ShoppingBag,
+    permission: 'orders.view',
+    section: 'main'
   },
   {
     code: 'inventory',
     label: 'Inventory',
     summary: 'Stock levels and prices of your products.',
     href: '/inventory',
-    icon: Package
+    icon: Package,
+    permission: 'inventory.view',
+    section: 'main'
+  },
+  {
+    code: 'staff',
+    label: 'Staff',
+    summary: 'Managers and packers who can sign in for your store.',
+    href: '/staff',
+    icon: Users,
+    // Only the owner (ticket AC: "Staff menu is shown only to the vendor owner").
+    permission: 'staff.manage',
+    section: 'settings'
   }
 ];
 
@@ -40,4 +59,9 @@ export function getModule(code: VendorModule['code']): VendorModule {
   const found = VENDOR_MODULES.find((m) => m.code === code);
   if (!found) throw new Error(`Unknown vendor module: ${code}`);
   return found;
+}
+
+/** The modules a user with these permissions may open. */
+export function modulesFor(permissions: readonly string[]): VendorModule[] {
+  return VENDOR_MODULES.filter((m) => !m.permission || permissions.includes(m.permission));
 }

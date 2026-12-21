@@ -2,6 +2,7 @@ import { tokens } from '@kiranamart/tokens';
 import type { Metadata, Viewport } from 'next';
 import { connection } from 'next/server';
 import { getSiteConfig } from '@/config/site';
+import { Providers } from './providers';
 // Fonts named in @kiranamart/tokens (Plus Jakarta Sans + Noto Sans Devanagari for Hindi).
 import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource/noto-sans-devanagari';
@@ -31,7 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang='en-IN'>
       <body className='bg-background text-foreground min-h-dvh font-sans antialiased'>
-        {children}
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

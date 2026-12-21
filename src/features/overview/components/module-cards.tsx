@@ -1,10 +1,10 @@
 import { Card, CardDescription, CardHeader, CardTitle } from '@kiranamart/ui-web';
 import Link from 'next/link';
-import { VENDOR_MODULES } from '@/config/modules';
+import { modulesFor } from '@/config/modules';
 
-// One card per module (except the overview itself), linking to its page.
-export function ModuleCards() {
-  const modules = VENDOR_MODULES.filter((m) => m.code !== 'overview');
+// One card per module the user can open (except the overview itself), linking to its page.
+export function ModuleCards({ permissions }: { permissions: readonly string[] }) {
+  const modules = modulesFor(permissions).filter((m) => m.code !== 'overview');
   return (
     <ul className='grid gap-4 sm:grid-cols-2'>
       {modules.map(({ code, label, summary, href, icon: Icon }) => (

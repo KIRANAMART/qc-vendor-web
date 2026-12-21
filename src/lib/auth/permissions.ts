@@ -1,0 +1,21 @@
+// What a signed-in vendor user may see (KAN-169). The backend checks every call again
+// (vendor.permission middleware, KAN-163); this only hides what they can't use.
+import type { VendorRole, VendorUser } from './types';
+
+export const ROLE_LABELS: Record<VendorRole, string> = {
+  owner: 'Owner',
+  manager: 'Manager',
+  packer: 'Packer'
+};
+
+export function can(user: Pick<VendorUser, 'permissions'>, permission: string): boolean {
+  return user.permissions.includes(permission);
+}
+
+/** Staff page and menu: only the owner (ticket AC "Staff menu is shown only to the vendor owner"). */
+export const STAFF_PERMISSION = 'staff.manage';
+
+/** Where a user lands after sign in: Owner/Manager on Overview, Packer on Orders (IAM-W6.1). */
+export function landingPath(user: Pick<VendorUser, 'role'>): string {
+  return user.role === 'packer' ? '/orders' : '/';
+}

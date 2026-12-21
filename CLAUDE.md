@@ -3,7 +3,7 @@
 Vendor portal. Release 1 is minimal: vendor orders and inventory. Later: franchise partner accounts, settlements, invoices, delivery-boy management.
 
 ## Status
-KAN-62 (APP-2) added the skeleton: Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, design system `@kiranamart/tokens` + `@kiranamart/ui-web`, a portal shell (sidebar, mobile menu) with Overview, Orders and Inventory placeholders, `/api/health`, Dockerfile and CI. The dev deploy (GHCR push, Helm values, Argo CD, HTTPS) is KAN-74. Vendor login comes with the vendor auth ticket.
+KAN-62 (APP-2) added the skeleton: Next.js 16 (App Router), React 19, TypeScript, Tailwind 4, design system `@kiranamart/tokens` + `@kiranamart/ui-web`, a portal shell (sidebar, mobile menu) with Overview, Orders and Inventory placeholders, `/api/health`, Dockerfile and CI. The dev deploy (GHCR push, Helm values, Argo CD, HTTPS) is KAN-74. KAN-169 (IAM-F6) added vendor login (login, forgot / reset / set password, sign out, session check in `src/proxy.ts`) and the owner's Staff screens (list, shared add / edit form, deactivate / reactivate) on the KAN-163 `/vendor/v1` API.
 
 ## Commands (pnpm 10, Node 22)
 | Task | Command |
@@ -25,7 +25,10 @@ Images (KAN-28): the PR job `image / Image (build, scan, sign)` builds the image
 - Portal pages in the `(portal)` route group (shell layout: `src/components/shell/`). Modules come from one registry, `src/config/modules.ts`; the sidebar, mobile menu and overview cards are built from it.
 - Feature code in `src/features/<module>/`: `components/` one component per file, `api/` one hook per operation (`use-create-x.ts`, `use-update-x.ts`, `use-delete-x.ts`, `use-x-list.ts`), `schemas/` zod per entity. Create and edit share one form component.
 - The portal is private: `robots.txt` always disallows and every page sends `noindex, nofollow`.
-- `src/proxy.ts` adds `X-Request-Id` and security headers. Full rules: [docs/structure.md](docs/structure.md).
+- `src/proxy.ts` adds `X-Request-Id` and security headers and sends signed-out visitors of any portal page to `/login?next=` (refreshes an expired 15 min token first). Full rules: [docs/structure.md](docs/structure.md).
+- Auth (KAN-169): `src/lib/auth` with adapters `AUTH_MODE=mock|laravel` (mock = built-in logins + in-memory staff API, refused when `APP_ENV=production`; test logins in README). Tokens only in httpOnly cookies `qc_vnd_at` (15 min), `qc_vnd_rt` (path `/api/auth`), `qc_vnd_s` flag; set by the route handlers in `src/app/api/auth/*`. Never read tokens in client code.
+- Portal pages call `requireVendorUser()` / `requirePermission('<code>', path)` (`src/lib/auth/session.ts`); a page a role can't open is 403 (`forbidden()`). Modules in `src/config/modules.ts` carry the backend permission code; Staff = `staff.manage` (owner only). Packers land on `/orders`.
+- Client components call the backend with `unwrap(browserApi().GET(...))` (`src/lib/api/browser-client.ts`) through `/api/backend/vendor/v1/*`, which adds the token on the server (`forward-to-backend.ts`). A 401 goes through `/api/auth/refresh?next=` (`session-expired.ts`); screens don't handle 401 themselves.
 
 ## Rules
 - UI only from `@kiranamart/ui-web` and `@kiranamart/tokens` (docs that say `@qc/...` mean these). Don't restyle components or add colours locally; change qc-design-system.

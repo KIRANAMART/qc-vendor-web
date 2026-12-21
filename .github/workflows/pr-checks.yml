@@ -108,10 +108,20 @@ jobs:
             sleep 2
           done
           curl -fsS http://127.0.0.1:3000/api/health
-          curl -fsS http://127.0.0.1:3000/ | grep -q 'KiranaMart Vendor'
-          curl -fsS http://127.0.0.1:3000/orders | grep -q 'Orders coming soon'
-          curl -fsS http://127.0.0.1:3000/inventory | grep -q 'Inventory coming soon'
-          echo "Vendor shell served from the Docker image."
+          # KAN-169: the portal needs a vendor login (mock auth in this container). "localhost", not
+          # 127.0.0.1: curl sends the Secure session cookies back only to localhost over http.
+          B=http://localhost:3000
+          curl -fsS "$B/login" | grep -q 'Sign in to your store'
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$B/orders")" = 307
+          echo "Signed-out visitor is sent to the login page."
+          curl -fsS -c /tmp/jar -H 'Content-Type: application/json' -H "Origin: $B" \
+            --data '{"identifier":"9845012101","password":"Vendor-Pass-123","remember":false}' \
+            "$B/api/auth/login" > /dev/null
+          curl -fsS -b /tmp/jar "$B/" | grep -q 'KiranaMart Vendor'
+          curl -fsS -b /tmp/jar "$B/orders" | grep -q 'Orders coming soon'
+          curl -fsS -b /tmp/jar "$B/inventory" | grep -q 'Inventory coming soon'
+          curl -fsS -b /tmp/jar "$B/staff" | grep -q 'Add staff'
+          echo "Mock owner login opens the vendor shell and the Staff page from the Docker image."
           test "$(docker exec web id -u)" != "0"
           echo "Container runs as a non-root user."
       - name: Container logs
