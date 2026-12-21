@@ -45,6 +45,20 @@ describe('forwardToBackend (laravel)', () => {
     expect(res.headers.get('x-request-id')).toBe('req_up');
   });
 
+  it('passes the browser IP and device, not the IP a client made up (KAN-175)', async () => {
+    const fetch = vi.fn().mockResolvedValue(Response.json({ data: [] }));
+    await forwardToBackend(
+      withSession({
+        headers: { 'x-forwarded-for': '1.2.3.4, 203.0.113.7', 'user-agent': 'Firefox/133' }
+      }),
+      ['vendor', 'v1', 'access', 'staff'],
+      { env: laravel, fetch }
+    );
+    const headers = fetch.mock.calls[0]![1].headers as Headers;
+    expect(headers.get('x-forwarded-for')).toBe('203.0.113.7');
+    expect(headers.get('user-agent')).toBe('Firefox/133');
+  });
+
   it('only reaches the vendor/v1 group', async () => {
     const fetch = vi.fn();
     for (const path of [

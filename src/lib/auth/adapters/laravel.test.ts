@@ -103,4 +103,20 @@ describe('laravel vendor auth adapter', () => {
     await createLaravelAuthAdapter({ fetch }).resetPassword('t', 'Kirana-2026x');
     expect(fetch).toHaveBeenCalledOnce();
   });
+
+  it('passes the browser IP, device and request id to the backend (KAN-175)', async () => {
+    const fetch = vi.fn(async (_req: Request) => new Response(null, { status: 202 }));
+    await createLaravelAuthAdapter({
+      fetch,
+      forwardedHeaders: async () => ({
+        'X-Forwarded-For': '203.0.113.7',
+        'User-Agent': 'Firefox/133',
+        'X-Request-Id': 'req_abc12345'
+      })
+    }).forgotPassword('9845012101');
+    const sent = fetch.mock.calls[0]![0].headers;
+    expect(sent.get('x-forwarded-for')).toBe('203.0.113.7');
+    expect(sent.get('user-agent')).toBe('Firefox/133');
+    expect(sent.get('x-request-id')).toBe('req_abc12345');
+  });
 });

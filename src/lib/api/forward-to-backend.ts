@@ -4,6 +4,7 @@
 // AUTH_MODE=mock the in-memory mock backend answers instead (no qc-backend needed).
 import { getAuthMode } from '@/lib/auth/config';
 import { ACCESS_COOKIE } from '@/lib/auth/config';
+import { forwardedHeadersFrom } from '@/lib/auth/forwarded-headers';
 import { vendorApiBaseUrl } from './backend';
 import { mockBackend } from './mock-backend';
 import { problem } from './problem';
@@ -58,6 +59,10 @@ export async function forwardToBackend(
   for (const name of REQUEST_HEADERS) {
     const value = req.headers.get(name);
     if (value) headers.set(name, value);
+  }
+  // Browser IP and device (KAN-175), else the backend sees this pod and "node" for every vendor.
+  for (const [name, value] of Object.entries(forwardedHeadersFrom(req.headers))) {
+    headers.set(name, value);
   }
   headers.set('Authorization', `Bearer ${token}`);
   if (requestId) headers.set('X-Request-Id', requestId);

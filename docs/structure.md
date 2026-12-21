@@ -38,6 +38,7 @@ src/
   proxy.ts                     X-Request-Id + security headers; signed-out visitors -> /login?next=
   styles/globals.css           Tailwind + design system CSS only
 e2e/                           Playwright smoke tests on the production build
+e2e-dev/                       Playwright test against the real dev stack (not CI, see its README)
 ```
 
 ## Adding a module

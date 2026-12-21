@@ -138,9 +138,11 @@ export function StaffForm({
               children={() => (
                 <MobileField
                   description={
-                    editing
-                      ? 'Login id. Changing it sends a new invite.'
-                      : 'Login id, the invite SMS goes here'
+                    !editing
+                      ? 'Login id, the invite SMS goes here'
+                      : staff.status === 'invited'
+                        ? 'Login id. Changing it sends the invite to the new number.'
+                        : 'Login id. After a change they sign in with the new number.'
                   }
                 />
               )}
