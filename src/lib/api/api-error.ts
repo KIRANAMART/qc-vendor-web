@@ -11,6 +11,8 @@ export interface ProblemDetails {
   request_id?: string;
   /** Laravel sends a list of { field, message } (KAN-72); older shapes use a map. */
   errors?: Record<string, string[]> | { field: string; message: string }[];
+  /** Extra members some codes add, e.g. missing[] of VENDOR_APPLICATION_INCOMPLETE (KAN-316). */
+  [extension: string]: unknown;
 }
 
 export class ApiError extends Error {
@@ -20,22 +22,36 @@ export class ApiError extends Error {
   /** Field errors from 400 VALIDATION_FAILED, keyed by field name. */
   readonly fieldErrors: Record<string, string[]>;
 
-  constructor(status: number, problem: ProblemDetails = {}, requestId?: string) {
+  /** Seconds to wait (Retry-After), when the server said so. */
+  readonly retryAfter?: number;
+  /** The whole problem+json body, for codes with extra members. */
+  readonly problem: ProblemDetails;
+
+  constructor(
+    status: number,
+    problem: ProblemDetails = {},
+    requestId?: string,
+    retryAfter?: number
+  ) {
     super(problem.detail ?? problem.title ?? defaultMessage(status));
     this.name = 'ApiError';
     this.status = status;
     this.code = problem.code ?? (status === 0 ? 'NETWORK_ERROR' : `HTTP_${status}`);
     this.requestId = problem.request_id ?? requestId;
     this.fieldErrors = toFieldErrors(problem.errors);
+    this.retryAfter = retryAfter;
+    this.problem = problem;
   }
 
   /** Builds an ApiError from a failed response and the body openapi-fetch already parsed. */
   static fromResponse(response: Response, body: unknown): ApiError {
     const problem = isProblem(body) ? body : {};
+    const retryAfter = Number(response.headers.get('retry-after'));
     return new ApiError(
       response.status,
       problem,
-      response.headers.get('x-request-id') ?? undefined
+      response.headers.get('x-request-id') ?? undefined,
+      retryAfter > 0 ? retryAfter : undefined
     );
   }
 

@@ -5,8 +5,10 @@
 import { getAuthMode } from '@/lib/auth/config';
 import { ACCESS_COOKIE } from '@/lib/auth/config';
 import { forwardedHeadersFrom } from '@/lib/auth/forwarded-headers';
+import { APPLICATION_COOKIE } from '@/lib/registration/session';
 import { vendorApiBaseUrl } from './backend';
 import { mockBackend } from './mock-backend';
+import { mockRegistration } from './mock-registration';
 import { problem } from './problem';
 
 type Env = Record<string, string | undefined>;
@@ -22,11 +24,27 @@ const RESPONSE_HEADERS = [
 const SAFE_SEGMENT = /^[A-Za-z0-9._~-]+$/;
 const BODYLESS = new Set(['GET', 'HEAD']);
 
+/** Vendor registration (KAN-320): these two need no login. */
+const PUBLIC_CALLS = new Set(['GET stores/cities', 'POST partners/registration/otp/request']);
+
+/** Which httpOnly cookie holds the token for this path; null = no login needed. */
+function cookieFor(method: string, path: string): string | null {
+  if (PUBLIC_CALLS.has(`${method} ${path}`)) return null;
+  // The applicant's own session: it opens only this application, never the portal.
+  if (/^partners\/(application|registration)(\/|$)/.test(path)) return APPLICATION_COOKIE;
+  return ACCESS_COOKIE;
+}
+
 export interface ForwardOptions {
   env?: Env;
   fetch?: typeof fetch;
   /** X-Request-Id set by src/proxy.ts, so one id follows the call into the backend. */
   requestId?: string;
+  /**
+   * Our own route handlers only (src/app/api/registration): the code check answers with a token,
+   * which must go into a cookie and never to the browser.
+   */
+  registrationSession?: boolean;
 }
 
 export async function forwardToBackend(
@@ -34,11 +52,6 @@ export async function forwardToBackend(
   segments: string[],
   options: ForwardOptions = {}
 ): Promise<Response> {
-  const token = readCookie(req.headers.get('cookie'), ACCESS_COOKIE);
-  if (!token) {
-    return problem(401, 'UNAUTHENTICATED', 'Your session has ended. Please sign in again.');
-  }
-
   // The client's baseUrl is /api/backend/vendor/v1, so the path must start with vendor/v1.
   // Each segment must be a plain name: no "." or ".." that could climb out of /vendor/v1.
   const [group, version, ...rest] = segments;
@@ -46,13 +59,26 @@ export async function forwardToBackend(
   if (group !== 'vendor' || version !== 'v1' || rest.length === 0 || !safe) {
     return problem(404, 'NOT_FOUND', 'Not found.');
   }
+  const path = rest.join('/');
+  const cookie = cookieFor(req.method, path);
+  const startsSession = path === 'partners/registration/otp/verify';
+  if (cookie && path.startsWith('partners/registration/') && !options.registrationSession) {
+    return problem(404, 'NOT_FOUND', 'Not found.');
+  }
+  const token = cookie ? readCookie(req.headers.get('cookie'), cookie) : undefined;
+  if (cookie && !token && !startsSession) {
+    return problem(401, 'UNAUTHENTICATED', 'Your session has ended. Please sign in again.');
+  }
   const requestId = options.requestId ?? req.headers.get('x-request-id');
 
   if (getAuthMode(options.env ?? process.env) === 'mock') {
-    return mockBackend(req, rest, token, requestId ?? crypto.randomUUID());
+    const id = requestId ?? crypto.randomUUID();
+    return cookie === ACCESS_COOKIE
+      ? mockBackend(req, rest, token ?? '', id)
+      : mockRegistration(req, rest, token, id);
   }
 
-  const url = new URL(`${vendorApiBaseUrl(options.env)}/${rest.join('/')}`);
+  const url = new URL(`${vendorApiBaseUrl(options.env)}/${path}`);
   url.search = new URL(req.url).search;
 
   const headers = new Headers({ Accept: 'application/json' });
@@ -64,7 +90,7 @@ export async function forwardToBackend(
   for (const [name, value] of Object.entries(forwardedHeadersFrom(req.headers))) {
     headers.set(name, value);
   }
-  headers.set('Authorization', `Bearer ${token}`);
+  if (token) headers.set('Authorization', `Bearer ${token}`);
   if (requestId) headers.set('X-Request-Id', requestId);
 
   let upstream: Response;

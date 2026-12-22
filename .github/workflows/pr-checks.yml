@@ -112,6 +112,8 @@ jobs:
           # 127.0.0.1: curl sends the Secure session cookies back only to localhost over http.
           B=http://localhost:3000
           curl -fsS "$B/login" | grep -q 'Sign in to your store'
+          # KAN-320: the public start of the vendor registration.
+          curl -fsS "$B/register" | grep -q 'Sell on KiranaMart'
           test "$(curl -s -o /dev/null -w '%{http_code}' "$B/orders")" = 307
           echo "Signed-out visitor is sent to the login page."
           curl -fsS -c /tmp/jar -H 'Content-Type: application/json' -H "Origin: $B" \

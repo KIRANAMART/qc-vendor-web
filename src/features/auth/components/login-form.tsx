@@ -169,7 +169,13 @@ export function LoginForm({ next, notice }: { next: string | null; notice: Notic
       </form.AppForm>
 
       <p className='text-muted-foreground text-center text-sm'>
-        New store? Contact KiranaMart partner support to get an account.
+        New store?{' '}
+        <Link
+          href='/register'
+          className='text-primary font-medium underline-offset-4 hover:underline'
+        >
+          Register your shop
+        </Link>
       </p>
     </form>
   );

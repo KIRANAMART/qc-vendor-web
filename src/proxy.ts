@@ -5,10 +5,12 @@
 // - Vendor session (KAN-169): every portal page needs a signed-in vendor user (else
 //   /login?next=); an expired 15 min access token is refreshed first. The portal layout checks
 //   the token with the backend again (requireVendorUser).
+// - Vendor registration (KAN-320): the steps and the status page need the registration cookie.
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { ACCESS_COOKIE, SESSION_FLAG_COOKIE } from '@/lib/auth/config';
 import { authRedirectFor } from '@/lib/auth/guard';
+import { APPLICATION_COOKIE } from '@/lib/registration/session';
 import { requestIdFrom, securityHeaders } from '@/lib/security/headers';
 
 export function proxy(req: NextRequest) {
@@ -20,7 +22,8 @@ export function proxy(req: NextRequest) {
     search,
     method: req.method,
     hasAccessToken: req.cookies.has(ACCESS_COOKIE),
-    hasSessionFlag: req.cookies.has(SESSION_FLAG_COOKIE)
+    hasSessionFlag: req.cookies.has(SESSION_FLAG_COOKIE),
+    hasApplicationSession: req.cookies.has(APPLICATION_COOKIE)
   });
 
   let res: NextResponse;

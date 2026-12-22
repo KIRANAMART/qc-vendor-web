@@ -11,6 +11,8 @@ src/
       orders/page.tsx          orders (placeholder)
       inventory/page.tsx       inventory (placeholder)
       staff/                   owner only: list, new, [id]/edit (KAN-169)
+    (registration)/            vendor registration without a login (KAN-320): register, register/[step], application
+    api/registration/*         mobile code -> httpOnly cookie, logout, files (upload and view)
     api/auth/*                 login, refresh, logout, password/forgot, password/reset (httpOnly cookies)
     api/backend/[...path]      browser -> /vendor/v1 proxy that adds the token
     api/health/route.ts        probe for Docker HEALTHCHECK and Kubernetes
@@ -35,6 +37,7 @@ src/
                                guard (proxy rules), permissions, adapters mock | laravel, password policy
     api/                       @kiranamart/api-vendor: backend.ts (server), browser-client.ts, forward-to-backend.ts,
                                mock-backend.ts (AUTH_MODE=mock), api-error, unwrap, session-expired (401 -> refresh)
+    registration/              applicant session cookie, page paths, file rules, send-document.ts, open-document.ts
   proxy.ts                     X-Request-Id + security headers; signed-out visitors -> /login?next=
   styles/globals.css           Tailwind + design system CSS only
 e2e/                           Playwright smoke tests on the production build
@@ -45,6 +48,12 @@ e2e-dev/                       Playwright test against the real dev stack (not C
 1. Add it to `src/config/modules.ts` (code, label, summary, href, icon, backend `permission`, section). The sidebar, mobile menu and overview cards pick it up, only for users with that permission.
 2. Add the route `src/app/(portal)/<module>/page.tsx` (thin: `await requirePermission('<code>', path)`, `PageHeader` + feature components).
 3. Put its code in `src/features/<module>/` (components, api hooks one per operation, schemas).
+
+## Vendor registration (KAN-320)
+- **Two sessions, never mixed.** The applicant's token lives in `qc_vnd_app` and opens only `/vendor/v1/partners/application*`; a portal login uses `qc_vnd_at`. `forward-to-backend.ts` picks the cookie from the path. The code check and logout are reachable only through `/api/registration/*`, so the token never gets to the browser.
+- **The server decides where it goes on.** `next_step` of the application opens the step; the browser keeps no progress of its own. "Save and continue" sends `complete: true` (the whole step is checked), Back, the stepper and Exit send `complete: false` (kept even if incomplete).
+- **One list of details.** `features/onboarding/config/details.ts` says which fields belong to which step and to which item staff can ask about. The steps, "Changes requested", the checks and the mock are built from it. A new field = its name there, its rule in `schemas/details.ts`, its input in `components/detail-input.tsx`.
+- **Files go through our server:** browser -> `POST /api/registration/files` -> signed link -> private bucket -> backend check. So the bucket needs no CORS rules and the progress bar shows the real upload. "View" asks for a new 5-minute link each time.
 
 ## SOLID in practice
 - **One reason to change per file:** a page only composes, a component only renders, a hook only calls the API for one operation, `modules.ts` only lists modules.

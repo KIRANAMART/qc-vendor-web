@@ -12,11 +12,15 @@ import {
   useFieldInvalid
 } from '@kiranamart/ui-web';
 
-/** 10-digit mobile with a fixed +91 in front (IAM-W6.3). This number is the staff login id. */
+/** 10-digit mobile with a fixed +91 in front. The number is a login id (staff KAN-169, owner KAN-320). */
 export function MobileField({
+  label = 'Mobile',
+  autoComplete = 'off',
   description,
   disabled
 }: {
+  label?: string;
+  autoComplete?: 'off' | 'tel-national';
   description?: string;
   disabled?: boolean;
 }) {
@@ -25,7 +29,7 @@ export function MobileField({
   const ids = fieldIds(field.name);
   return (
     <Field data-invalid={isInvalid}>
-      <FieldLabel htmlFor={field.name}>Mobile</FieldLabel>
+      <FieldLabel htmlFor={field.name}>{label}</FieldLabel>
       <div className='flex items-center gap-2'>
         <span className='bg-muted text-muted-foreground flex h-9 items-center rounded-md border px-3 text-sm'>
           +91
@@ -35,7 +39,7 @@ export function MobileField({
           name={field.name}
           type='tel'
           inputMode='numeric'
-          autoComplete='off'
+          autoComplete={autoComplete}
           maxLength={11}
           placeholder='98XXXXXXXX'
           value={field.state.value ?? ''}

@@ -3,6 +3,7 @@
 import { Button, toast, useAppForm } from '@kiranamart/ui-web';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { MobileField } from '@/components/form/mobile-field';
 import { FormAlert } from '@/features/auth/components/form-alert';
 import { ApiError } from '@/lib/api/api-error';
 import { formatMobile } from '../lib/format';
@@ -10,7 +11,6 @@ import { STAFF_PATH } from '../lib/paths';
 import { vendorStaffSchema, type VendorStaffFormValues } from '../schemas/vendor-staff';
 import type { VendorStaff } from '../types';
 import { DiscardDialog } from './discard-dialog';
-import { MobileField } from './mobile-field';
 import { RolePickerField } from './role-picker';
 
 type FieldName = keyof VendorStaffFormValues;

@@ -28,6 +28,22 @@ More commands and the folder rules: [CLAUDE.md](CLAUDE.md) and [docs/structure.m
 Reset link: `/reset-password?token=mock-reset:<10-digit mobile>` (`token=expired` = expired link). 5 wrong passwords lock that login for 15 minutes (restart `pnpm dev` to reset the mock data).
 With the real backend: `AUTH_MODE=laravel`, `VENDOR_API_URL=http://localhost:8001` and in qc-backend `.env` `VENDOR_PASSWORD_RESET_URL=http://localhost:3000/reset-password`, `VENDOR_INVITE_URL=http://localhost:3000/set-password`.
 
+## Vendor registration (KAN-320)
+Open `/register` (link on the sign-in page). With `AUTH_MODE=mock` the SMS code is always `123456` and files stay in memory. Any new mobile starts an empty application; these exist already:
+
+| Mobile | Application |
+|---|---|
+| 98000 00101 | not finished, goes on at Documents |
+| 98000 00102 | changes requested: FSSAI licence and bank proof |
+| 98000 00103 | submitted |
+| 98000 00104 | approved |
+| 98000 00105 | rejected, "Start a new application" |
+| 98000 00106 | changes requested: shop address |
+| 98000 00107 | everything filled in, not submitted |
+
+A number with a vendor login (98450 12101) is told to sign in. Restart `pnpm dev` to reset the data.
+With the real backend (`AUTH_MODE=laravel`) the code is in the backend log or SMS sandbox, and this server (not the browser) must be able to reach the storage address of the backend's upload links.
+
 ## How we work
 - Branch from a Jira ticket: `KAN-123-short-name`
 - PR title: `KAN-123: Short title`
