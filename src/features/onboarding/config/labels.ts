@@ -1,48 +1,8 @@
-import type { ChangeItem, OwnApplication, ProductGroup, RequestedChange } from '../types';
+import type { ChangeItem, OwnApplication, RequestedChange } from '../types';
+import type { Choice } from '@/config/business-labels';
 import { DOCUMENTS } from './documents';
 
 type Label<T extends string> = Record<T, string>;
-type Choice = { value: string; label: string; description?: string };
-
-export const BUSINESS_TYPES: Label<NonNullable<OwnApplication['business']['business_type']>> = {
-  proprietorship: 'Proprietorship',
-  partnership: 'Partnership',
-  llp: 'LLP',
-  private_limited: 'Private limited',
-  other: 'Other'
-};
-
-export const PRODUCT_GROUPS: Label<ProductGroup> = {
-  grocery: 'Grocery',
-  fruits_vegetables: 'Fruits and vegetables',
-  dairy: 'Dairy',
-  frozen: 'Frozen',
-  basic_medicines: 'Basic medicines'
-};
-
-export const DELIVERY_MODES: Label<NonNullable<OwnApplication['business']['delivery_mode']>> = {
-  own_delivery: 'Own delivery',
-  company_delivery: 'Company delivery',
-  dark_store_stock: 'Dark store stock'
-};
-
-export const DELIVERY_CHOICES: Choice[] = [
-  {
-    value: 'own_delivery',
-    label: DELIVERY_MODES.own_delivery,
-    description: 'Your own riders deliver from your shop'
-  },
-  {
-    value: 'company_delivery',
-    label: DELIVERY_MODES.company_delivery,
-    description: 'Our riders pick up from your shop, you pay for it'
-  },
-  {
-    value: 'dark_store_stock',
-    label: DELIVERY_MODES.dark_store_stock,
-    description: 'You keep stock in our dark store, we deliver'
-  }
-];
 
 export const ADDRESS_PROOFS: Label<NonNullable<OwnApplication['documents']['address_proof_type']>> =
   {

@@ -1,10 +1,18 @@
-import { LayoutDashboard, type LucideIcon, Package, ShoppingBag, Users } from 'lucide-react';
+import {
+  LayoutDashboard,
+  type LucideIcon,
+  MapPin,
+  Package,
+  ShoppingBag,
+  Store,
+  Users
+} from 'lucide-react';
 
 // One registry for the vendor portal's modules: the sidebar, mobile menu and overview cards
 // are all built from it, so a new module is added here once. `permission` (KAN-169) hides a
 // module from users without that backend permission; the page itself also refuses them (403).
 export type VendorModule = {
-  code: 'overview' | 'orders' | 'inventory' | 'staff';
+  code: 'overview' | 'orders' | 'inventory' | 'locations' | 'staff' | 'profile';
   label: string;
   /** One line shown on the overview card. */
   summary: string;
@@ -44,6 +52,15 @@ export const VENDOR_MODULES: readonly VendorModule[] = [
     section: 'main'
   },
   {
+    code: 'locations',
+    label: 'Locations',
+    summary: 'Your shops, their opening hours and how far you deliver.',
+    href: '/locations',
+    icon: MapPin,
+    permission: 'locations.view',
+    section: 'main'
+  },
+  {
     code: 'staff',
     label: 'Staff',
     summary: 'Managers and packers who can sign in for your store.',
@@ -51,6 +68,15 @@ export const VENDOR_MODULES: readonly VendorModule[] = [
     icon: Users,
     // Only the owner (ticket AC: "Staff menu is shown only to the vendor owner").
     permission: 'staff.manage',
+    section: 'settings'
+  },
+  {
+    code: 'profile',
+    label: 'Business profile',
+    summary: 'Your shop name, contact, business and bank details.',
+    href: '/profile',
+    icon: Store,
+    permission: 'profile.view',
     section: 'settings'
   }
 ];

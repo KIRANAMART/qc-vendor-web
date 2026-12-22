@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { PageHeader } from '@/components/page-header';
 import { ModuleCards } from '@/features/overview/components/module-cards';
-import { landingPath } from '@/lib/auth/permissions';
+import { OverviewNotice } from '@/features/profile/components/overview-notice';
+import { can, landingPath, PROFILE_VIEW } from '@/lib/auth/permissions';
 import { requireVendorUser } from '@/lib/auth/session';
 
 export const metadata: Metadata = { title: 'Overview' };
@@ -15,6 +16,7 @@ export default async function OverviewPage() {
   return (
     <>
       <PageHeader title='Overview' description='Manage your store on KiranaMart.' />
+      {can(user, PROFILE_VIEW) && <OverviewNotice />}
       <ModuleCards permissions={user.permissions} />
     </>
   );

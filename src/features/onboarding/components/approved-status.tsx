@@ -1,12 +1,12 @@
 import { buttonVariants, cn } from '@kiranamart/ui-web';
 import Link from 'next/link';
 import { FormAlert } from '@/features/auth/components/form-alert';
-import { firstName, formatPhone } from '../lib/format';
+import { firstName, formatPhone } from '@/lib/format';
 import type { OwnApplication } from '../types';
 import { NumberedSteps } from './numbered-steps';
 import { StatusFrame } from './status-frame';
 import { StatusHeading } from './status-heading';
-import { TitledCard } from './titled-card';
+import { TitledCard } from '@/components/titled-card';
 
 /** The vendor and the owner login exist now; the password comes from the link in the SMS or email. */
 export function ApprovedStatus({ application }: { application: OwnApplication }) {

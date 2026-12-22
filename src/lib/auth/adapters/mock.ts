@@ -25,7 +25,12 @@ const PERMISSIONS: Record<VendorUser['role'], string[]> = {
     'orders.manage',
     'orders.pack',
     'inventory.view',
-    'inventory.manage'
+    'inventory.manage',
+    'profile.view',
+    'profile.manage',
+    'locations.view',
+    'locations.switch',
+    'locations.manage'
   ],
   manager: [
     'staff.view',
@@ -33,7 +38,10 @@ const PERMISSIONS: Record<VendorUser['role'], string[]> = {
     'orders.manage',
     'orders.pack',
     'inventory.view',
-    'inventory.manage'
+    'inventory.manage',
+    'profile.view',
+    'locations.view',
+    'locations.switch'
   ],
   packer: ['orders.view', 'orders.pack']
 };

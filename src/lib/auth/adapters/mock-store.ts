@@ -8,6 +8,7 @@
 //     Sunita Sharma (manager) 98450 12102, Vikas Yadav (packer) 97310 45520,
 //     Pooja Naik (packer) 99003 11874, Salman Khan (packer, invited), Deepak Rao (packer, inactive).
 //   Fresh Mart (owner only, empty staff list): Anil Kumar 90000 00003.
+//   Green Basket (stock in our dark stores, KAN-321): Farah Ali 90000 00004.
 //   Paused store (vendor suspended): 90000 00002.
 //   Links: /reset-password?token=mock-reset:<10-digit mobile>, token "expired" = invalid link.
 import type { VendorRole } from '../types';
@@ -16,6 +17,7 @@ export const MOCK_PASSWORD = 'Vendor-Pass-123';
 export const MOCK_VENDOR_NAMES: Record<string, string> = {
   v_sharma: 'Sharma Kirana, HSR Layout',
   v_fresh: 'Fresh Mart, Indiranagar',
+  v_dark: 'Green Basket',
   v_paused: 'Paused Store'
 };
 export const SUSPENDED_VENDORS = new Set(['v_paused']);
@@ -102,13 +104,15 @@ function seed(): MockState {
   });
   add('vu_7', 'v_fresh', 'Anil Kumar', '9000000003', 'owner', 'active', '04');
   add('vu_8', 'v_paused', 'Paused Owner', '9000000002', 'owner', 'active', '04');
+  add('vu_9', 'v_dark', 'Farah Ali', '9000000004', 'owner', 'active', '04');
+  add('vu_10', 'v_dark', 'Nisha Roy', '9000000005', 'packer', 'active', '06');
   return {
     users,
     fails: new Map(),
     forgot: new Map(),
     access: new Map(),
     refresh: new Map(),
-    nextId: 9
+    nextId: 11
   };
 }
 

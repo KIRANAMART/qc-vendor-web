@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { DetailName, DetailValues } from '../config/details';
 import { toDetailValues } from '../lib/details';
-import { indiaDay } from '../lib/format';
+import { indiaDay } from '@/lib/format';
 import { testApplication } from '../test-application';
 import { detailsSchema } from './details';
 import { mobileSchema } from './mobile';

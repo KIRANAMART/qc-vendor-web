@@ -26,7 +26,9 @@ export default defineConfig({
     env: {
       // Read at runtime by the server, so the same build works for every environment.
       SITE_URL: E2E_SITE_URL,
-      APP_ENV: 'test'
+      APP_ENV: 'test',
+      // The drawn test map (KAN-321).
+      MAP_PROVIDER: 'fake'
     }
   }
 });

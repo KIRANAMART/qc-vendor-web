@@ -19,3 +19,9 @@ export const STAFF_PERMISSION = 'staff.manage';
 export function landingPath(user: Pick<VendorUser, 'role'>): string {
   return user.role === 'packer' ? '/orders' : '/';
 }
+
+/** Backend permission codes of the vendor's own profile and locations (KAN-317). */
+export const PROFILE_VIEW = 'profile.view';
+export const PROFILE_MANAGE = 'profile.manage';
+export const LOCATIONS_VIEW = 'locations.view';
+export const LOCATIONS_MANAGE = 'locations.manage';

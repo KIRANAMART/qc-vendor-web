@@ -8,8 +8,8 @@ import { formatSeconds, useCountdown } from '@/features/auth/hooks/use-countdown
 import { ApiError } from '@/lib/api/api-error';
 import { useRequestCode } from '../api/use-request-code';
 import { useVerifyCode, type OpenedApplication } from '../api/use-verify-code';
-import { failureText } from '../lib/errors';
-import { formatPhone } from '../lib/format';
+import { failureText } from '@/lib/api/failure-text';
+import { formatPhone } from '@/lib/format';
 import { lockedText, type SentCode } from './mobile-form';
 import { OtpInput } from './otp-input';
 import { PageHeading } from './page-heading';

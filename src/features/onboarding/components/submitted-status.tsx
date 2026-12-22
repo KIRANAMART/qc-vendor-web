@@ -1,11 +1,11 @@
-import { formatDateTime } from '../lib/format';
+import { formatDateTime } from '@/lib/format';
 import type { OwnApplication } from '../types';
 import { ApplicationHistory } from './application-history';
 import { ApplicationSummary } from './application-summary';
 import { NumberedSteps } from './numbered-steps';
 import { StatusFrame } from './status-frame';
 import { StatusHeading } from './status-heading';
-import { TitledCard } from './titled-card';
+import { TitledCard } from '@/components/titled-card';
 
 /** Submitted or sent again: nothing to do, everything read only. */
 export function SubmittedStatus({ application }: { application: OwnApplication }) {

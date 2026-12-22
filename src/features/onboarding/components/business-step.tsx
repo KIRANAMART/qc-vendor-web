@@ -2,7 +2,7 @@
 
 import { useRegistrationStep } from '../hooks/use-registration-step';
 import type { OwnApplication } from '../types';
-import { FieldRow } from './field-row';
+import { FieldRow } from '@/components/form/field-row';
 import { StepFrame } from './step-frame';
 
 /** Step 1. What they sell decides which licences step 3 asks for. */

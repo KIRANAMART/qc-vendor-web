@@ -8,7 +8,7 @@ import { minutesText } from '@/features/auth/components/error-text';
 import { formatClock } from '@/features/auth/hooks/use-countdown';
 import { ApiError } from '@/lib/api/api-error';
 import { useRequestCode } from '../api/use-request-code';
-import { failureText } from '../lib/errors';
+import { failureText } from '@/lib/api/failure-text';
 import { mobileSchema } from '../schemas/mobile';
 
 export interface SentCode {

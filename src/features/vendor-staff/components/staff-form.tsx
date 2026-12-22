@@ -10,7 +10,7 @@ import { formatMobile } from '../lib/format';
 import { STAFF_PATH } from '../lib/paths';
 import { vendorStaffSchema, type VendorStaffFormValues } from '../schemas/vendor-staff';
 import type { VendorStaff } from '../types';
-import { DiscardDialog } from './discard-dialog';
+import { DiscardDialog } from '@/components/discard-dialog';
 import { RolePickerField } from './role-picker';
 
 type FieldName = keyof VendorStaffFormValues;

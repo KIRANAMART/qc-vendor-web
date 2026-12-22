@@ -12,16 +12,6 @@ const OUTDATED = [
 export const isOutdated = (error: unknown) =>
   error instanceof ApiError && OUTDATED.includes(error.code);
 
-/** "Couldn't save. Check your internet and try again. Request id 3c19-77d0." */
-export function failureText(what: string, error: unknown): string {
-  const id = error instanceof ApiError && error.requestId ? ` Request id ${error.requestId}.` : '';
-  const reason =
-    error instanceof ApiError && !error.isRetryable
-      ? error.message
-      : 'Check your internet and try again.';
-  return `Couldn't ${what}. ${reason}${id}`;
-}
-
 /** missing[] of 409 VENDOR_APPLICATION_INCOMPLETE. */
 export const missingOf = (error: unknown): MissingThing[] =>
   error instanceof ApiError && Array.isArray(error.problem.missing)

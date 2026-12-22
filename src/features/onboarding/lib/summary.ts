@@ -1,7 +1,7 @@
 import { DOCUMENTS } from '../config/documents';
-import { BUSINESS_TYPES, DELIVERY_MODES, PRODUCT_GROUPS } from '../config/labels';
+import { BUSINESS_TYPES, DELIVERY_MODES, PRODUCT_GROUPS } from '@/config/business-labels';
 import type { DocumentType, OwnApplication, SaveStep } from '../types';
-import { formatDay, formatPhone } from './format';
+import { formatDay, formatPhone } from '@/lib/format';
 
 type Rows = [label: string, value: string][];
 

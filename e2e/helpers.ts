@@ -5,6 +5,8 @@ export const PASSWORD = 'Vendor-Pass-123';
 export const OWNER = '9845012101'; // Ramesh Sharma, Sharma Kirana
 export const MANAGER = '9845012102'; // Sunita Sharma
 export const OWNER_ONLY_STORE = '9000000003'; // Anil Kumar, Fresh Mart (no staff yet)
+export const PACKER = '9000000005'; // Nisha Roy, Green Basket (orders only)
+export const DARK_STORE = '9000000004'; // Farah Ali, Green Basket (stock in our dark stores)
 
 export async function signIn(page: Page, identifier: string, password = PASSWORD, path = '/login') {
   await page.goto(path);

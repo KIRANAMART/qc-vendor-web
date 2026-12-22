@@ -3,7 +3,7 @@
 import { toast } from '@kiranamart/ui-web';
 import { useState } from 'react';
 import { useEndRegistration } from '../api/use-end-registration';
-import { failureText } from '../lib/errors';
+import { failureText } from '@/lib/api/failure-text';
 import { REGISTER_PATH } from '../lib/paths';
 
 /** Ends the session on this device and opens the start page with "your application is saved". */

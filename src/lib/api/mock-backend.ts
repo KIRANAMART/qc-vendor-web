@@ -10,6 +10,7 @@ import {
   type MockVendorUser
 } from '@/lib/auth/adapters/mock-store';
 import { toVendorUser } from '@/lib/auth/adapters/mock';
+import { mockPartners } from './mock-partners';
 import { problem } from './problem';
 
 type StaffResource = components['schemas']['VendorStaffResource'];
@@ -95,6 +96,18 @@ export async function mockBackend(
   const s = mockState();
   const now = new Date().toISOString();
 
+  if (path[0] === 'partners') {
+    const body = await readBody(req);
+    const { method } = req;
+    return mockPartners({
+      method,
+      path: path.slice(1),
+      body,
+      user: viewer,
+      permissions,
+      requestId
+    });
+  }
   if (path[0] !== 'access' || path[1] !== 'staff') return notFound();
   const [, , id, action] = path;
   const isWrite = req.method !== 'GET';

@@ -3,7 +3,7 @@
 import { useRegistrationStep } from '../hooks/use-registration-step';
 import type { OwnApplication } from '../types';
 import { DocumentCard } from './document-card';
-import { FieldRow } from './field-row';
+import { FieldRow } from '@/components/form/field-row';
 import { StepFileSlot } from './step-file-slot';
 import { StepFrame } from './step-frame';
 

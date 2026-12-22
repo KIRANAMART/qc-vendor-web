@@ -15,7 +15,7 @@ export function FormAlert({
       role={tone === 'error' || tone === 'warning' ? 'alert' : 'status'}
       className={cn(
         'rounded-lg border px-3 py-2 text-sm leading-relaxed',
-        tone === 'error' && 'border-destructive/30 bg-destructive/10 text-destructive',
+        tone === 'error' && 'border-destructive/30 bg-background text-destructive',
         tone === 'warning' && 'border-warning/40 bg-warning/10 text-foreground',
         tone === 'info' && 'border-border bg-muted text-foreground',
         tone === 'success' && 'border-primary/30 bg-primary/10 text-foreground',

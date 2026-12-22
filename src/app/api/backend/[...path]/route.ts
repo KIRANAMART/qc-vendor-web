@@ -11,4 +11,4 @@ async function handle(req: Request, { params }: Context): Promise<Response> {
   return forwardToBackend(req, path);
 }
 
-export { handle as GET, handle as POST, handle as PATCH };
+export { handle as GET, handle as POST, handle as PATCH, handle as DELETE };

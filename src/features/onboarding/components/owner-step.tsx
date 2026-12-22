@@ -2,9 +2,9 @@
 
 import { Field, FieldDescription, FieldLabel, Input } from '@kiranamart/ui-web';
 import { useRegistrationStep } from '../hooks/use-registration-step';
-import { formatPhone } from '../lib/format';
+import { formatPhone } from '@/lib/format';
 import type { OwnApplication } from '../types';
-import { FieldRow } from './field-row';
+import { FieldRow } from '@/components/form/field-row';
 import { StepFrame } from './step-frame';
 
 /** Step 2. The mobile is the one checked with the code, so it is locked. */

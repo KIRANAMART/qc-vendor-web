@@ -16,11 +16,13 @@ import {
 export function MobileField({
   label = 'Mobile',
   autoComplete = 'off',
+  placeholder = '98XXXXXXXX',
   description,
   disabled
 }: {
   label?: string;
   autoComplete?: 'off' | 'tel-national';
+  placeholder?: string;
   description?: string;
   disabled?: boolean;
 }) {
@@ -41,7 +43,7 @@ export function MobileField({
           inputMode='numeric'
           autoComplete={autoComplete}
           maxLength={11}
-          placeholder='98XXXXXXXX'
+          placeholder={placeholder}
           value={field.state.value ?? ''}
           disabled={disabled}
           onBlur={field.handleBlur}

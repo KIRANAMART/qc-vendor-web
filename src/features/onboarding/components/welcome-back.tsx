@@ -4,7 +4,7 @@ import { Button, buttonVariants, cn } from '@kiranamart/ui-web';
 import Link from 'next/link';
 import { STEPS, stepIndex } from '../config/steps';
 import { useExit } from '../hooks/use-exit';
-import { firstName } from '../lib/format';
+import { firstName } from '@/lib/format';
 import { resumePath } from '../lib/paths';
 import type { OwnApplication } from '../types';
 import { PageHeading } from './page-heading';

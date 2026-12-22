@@ -1,7 +1,7 @@
 'use client';
 
 import { Button } from '@kiranamart/ui-web';
-import { formatPhone } from '../lib/format';
+import { formatPhone } from '@/lib/format';
 
 /** Saved time, whose application this is, and the way out. Phones show only Exit. */
 export function SessionHeader({

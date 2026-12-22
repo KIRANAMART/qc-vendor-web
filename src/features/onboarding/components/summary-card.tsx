@@ -1,6 +1,7 @@
 import { Card, CardAction, CardContent, CardHeader, CardTitle, cn } from '@kiranamart/ui-web';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { DetailList } from '@/components/detail-list';
 
 /** A titled list of saved details, with Edit while it is a draft. */
 export function SummaryCard({
@@ -33,14 +34,7 @@ export function SummaryCard({
         )}
       </CardHeader>
       <CardContent>
-        <dl className='grid grid-cols-[6rem_minmax(0,1fr)] gap-x-3 gap-y-2'>
-          {rows.map(([label, value]) => (
-            <div key={label} className='contents'>
-              <dt className='text-muted-foreground'>{label}</dt>
-              <dd className='wrap-anywhere'>{value || 'Not filled in'}</dd>
-            </div>
-          ))}
-        </dl>
+        <DetailList rows={rows} />
       </CardContent>
     </Card>
   );

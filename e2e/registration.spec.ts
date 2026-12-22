@@ -288,6 +288,7 @@ test('a failed save keeps everything on the page', async ({ page }) => {
 test('registration works on a phone without sideways scrolling', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await confirmNumber(page, '9800000107');
+  await expect(page.getByRole('heading', { name: /^Welcome back/ })).toBeVisible();
   await page.goto('/register/documents');
   await expect(page.getByText('Step 3 of 5')).toBeVisible();
   for (const path of ['/register/documents', '/register/business', '/register/review']) {

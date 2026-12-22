@@ -1,4 +1,4 @@
-import { formatDateTime } from '../lib/format';
+import { formatDateTime } from '@/lib/format';
 import { statusLabel } from '../lib/status';
 import type { ApplicationEvent } from '../types';
 

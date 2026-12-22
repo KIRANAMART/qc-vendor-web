@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { FormAlert } from '@/features/auth/components/form-alert';
 import type { OpenedApplication } from '../api/use-verify-code';
-import { formatPhone } from '../lib/format';
+import { formatPhone } from '@/lib/format';
 import { resumePath } from '../lib/paths';
 import { CodeForm } from './code-form';
 import { KeepReady } from './keep-ready';

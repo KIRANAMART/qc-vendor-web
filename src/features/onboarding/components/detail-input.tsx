@@ -6,15 +6,10 @@ import { CheckboxListField } from '@/components/form/checkbox-list-field';
 import { CodeField } from '@/components/form/code-field';
 import { RadioCardsField } from '@/components/form/radio-cards-field';
 import type { DetailName, DetailValues } from '../config/details';
-import {
-  ADDRESS_PROOFS,
-  BUSINESS_TYPES,
-  DELIVERY_CHOICES,
-  PRODUCT_GROUPS,
-  toChoices
-} from '../config/labels';
+import { BUSINESS_TYPES, DELIVERY_CHOICES, PRODUCT_GROUPS } from '@/config/business-labels';
+import { ADDRESS_PROOFS, toChoices } from '../config/labels';
 import { panFromGstin } from '../lib/details';
-import { indiaDay } from '../lib/format';
+import { indiaDay } from '@/lib/format';
 import { LICENCE_MIN_DAYS } from '../schemas/details';
 import type { OwnApplication } from '../types';
 import { CityField } from './city-field';

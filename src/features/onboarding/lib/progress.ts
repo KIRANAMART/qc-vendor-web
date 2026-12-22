@@ -1,7 +1,7 @@
 import type { StepState } from '@kiranamart/ui-web';
 import { stepIndex, type StepId } from '../config/steps';
 import type { OwnApplication } from '../types';
-import { formatDateTime, formatTime, indiaDay } from './format';
+import { formatDateTime, formatTime, indiaDay } from '@/lib/format';
 
 type Draft = Pick<OwnApplication, 'next_step'>;
 

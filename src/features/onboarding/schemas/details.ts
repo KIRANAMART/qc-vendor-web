@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { DetailName, DetailValues } from '../config/details';
-import { indiaDay } from '../lib/format';
+import { indiaDay } from '@/lib/format';
 
 /** Licences must be valid for this many more days (backend: licence_min_days_left). */
 export const LICENCE_MIN_DAYS = 30;

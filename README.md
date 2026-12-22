@@ -23,10 +23,15 @@ More commands and the folder rules: [CLAUDE.md](CLAUDE.md) and [docs/structure.m
 | 80955 22019 | Salman, invited | set password: `/set-password?token=mock-invite:8095522019` |
 | 98861 40032 | Deepak, deactivated | "Ask your store owner" |
 | 90000 00002 | paused store | "This store account is paused" |
-| 90000 00003 | Anil, Fresh Mart owner | empty staff list |
+| 90000 00003 | Anil, Fresh Mart owner | empty staff list, no location yet |
+| 90000 00004 | Farah, Green Basket owner | stock in our dark stores, FSSAI licence ends soon |
+| 90000 00005 | Nisha, Green Basket packer | only Orders |
 
 Reset link: `/reset-password?token=mock-reset:<10-digit mobile>` (`token=expired` = expired link). 5 wrong passwords lock that login for 15 minutes (restart `pnpm dev` to reset the mock data).
 With the real backend: `AUTH_MODE=laravel`, `VENDOR_API_URL=http://localhost:8001` and in qc-backend `.env` `VENDOR_PASSWORD_RESET_URL=http://localhost:3000/reset-password`, `VENDOR_INVITE_URL=http://localhost:3000/set-password`.
+
+## Profile and locations (KAN-321)
+`/profile` and `/locations` work with the same logins. `MAP_PROVIDER=fake` in `.env.local` draws a test map (try the search with "112 outer ring"); without it the position is typed. The shop name "Daily Needs Corner" is taken.
 
 ## Vendor registration (KAN-320)
 Open `/register` (link on the sign-in page). With `AUTH_MODE=mock` the SMS code is always `123456` and files stay in memory. Any new mobile starts an empty application; these exist already:
