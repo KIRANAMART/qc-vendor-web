@@ -178,6 +178,17 @@ test('uploads: wrong type, too large, password, broken connection, replace', asy
   await choose(page, 'GST certificate', pdf('new-gst.pdf'));
   await expect(gst).toContainText('The upload stopped. Check your internet and try again.');
   await page.unroute('**/api/registration/files?*');
+  // The storage is down: not the vendor's internet.
+  await page.route('**/api/registration/files?*', (route) =>
+    route.fulfill({
+      status: 502,
+      contentType: 'application/problem+json',
+      body: JSON.stringify({ code: 'UPLOAD_FAILED', detail: "We couldn't save the file." })
+    })
+  );
+  await gst.getByRole('button', { name: 'Try again' }).click();
+  await expect(gst).toContainText("We couldn't save the file.");
+  await page.unroute('**/api/registration/files?*');
   await gst.getByRole('button', { name: 'Try again' }).click();
   await expect(gst).toContainText('new-gst.pdf');
   await expect(gst).toContainText('✓ Uploaded');

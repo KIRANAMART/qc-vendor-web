@@ -96,6 +96,10 @@ function explain(error: unknown, done: number): { note: string; message: string 
     const minutes = Math.max(1, Math.ceil((error.retryAfter ?? 60) / 60));
     return { note: 'Not sent', message: `Too many uploads. Try again in ${minutes} min.` };
   }
+  // Our side: the storage refused or was not reachable (send-document.ts), not the vendor's internet.
+  if (error instanceof ApiError && error.code === 'UPLOAD_FAILED') {
+    return { note: 'Not saved', message: error.message };
+  }
   if (canRepeat(error)) {
     return {
       note: `Stopped at ${done}%`,

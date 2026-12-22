@@ -1,6 +1,6 @@
 // Sends one KYC file to the private bucket (KAN-320). The backend gives a signed link, the file goes
 // there, then the backend checks it. All three steps run here on the server, not in the browser:
-// - the bucket needs no CORS rules (untested on Oracle Object Storage, KAN-316) and no CSP entry;
+// - Oracle Object Storage has no CORS setting for a bucket (KAN-324), and none is needed this way;
 // - the browser sends one request, so its progress bar is the real upload.
 import type { components } from '@kiranamart/api-vendor';
 import { forwardToBackend, type ForwardOptions } from '@/lib/api/forward-to-backend';
@@ -38,7 +38,7 @@ export async function sendDocument(req: Request, options: ForwardOptions = {}): 
   const { data: link } = (await started.json()) as UploadLink;
 
   if (!(await putFile(link, file, options.fetch ?? fetch))) {
-    return problem(502, 'UPLOAD_FAILED', 'The file could not be saved. Try again.');
+    return problem(502, 'UPLOAD_FAILED', "We couldn't save the file. Try again in a few minutes.");
   }
   return forwardToBackend(post(req), [...UPLOADS, link.id, 'complete'], options);
 }

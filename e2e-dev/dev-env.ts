@@ -1,6 +1,6 @@
-// Helpers for the vendor login + staff dev end-to-end test (KAN-175). Every run makes its own two test
-// stores with the backend's artisan command, so no accounts or passwords are needed. Set-password and
-// reset links are read from the backend logs (SMS_DRIVER=log, MAIL_MAILER=log) with kubectl.
+// Helpers for the dev end-to-end tests: vendor login + staff (KAN-175) and registration (KAN-324). The staff
+// test makes its own two test stores with the backend's artisan command, so no accounts or passwords are
+// needed. Codes and links are read from the backend logs (SMS_DRIVER=log, MAIL_MAILER=log) with kubectl.
 import { execSync } from 'node:child_process';
 
 /** Vendor web under test (dev by default). */
@@ -97,6 +97,36 @@ export function waitForSmsLink(mobile: string, page: LinkPage, seen: string | nu
     },
     30_000
   );
+}
+
+/** The newest 6-digit code sent by SMS to `mobile` (10 digits), or null. */
+export function lastSmsCode(log: string, mobile: string): string | null {
+  const codes: string[] = [];
+  for (const line of log.split('\n')) {
+    const message = line.split('"message":')[1];
+    if (!message || !line.includes(`+91${mobile}`)) continue;
+    // Not the digits of an application number (VA-000131).
+    const code = /(?<![-\d])\d{6}\b/.exec(message)?.[0];
+    if (code) codes.push(code);
+  }
+  return codes.at(-1) ?? null;
+}
+
+/** Waits for a code SMS to `mobile` that is not `seen` (KAN-324). */
+export function waitForSmsCode(mobile: string, seen: string | null = null) {
+  return poll(
+    `Code for ${mobile} (${smsLogCmd()})`,
+    () => {
+      const code = lastSmsCode(run(smsLogCmd()), mobile);
+      return code && code !== seen ? code : null;
+    },
+    30_000
+  );
+}
+
+/** Runs one line of PHP on the backend, for test data that has no screen here. No single quotes in it. */
+export function runTinker(php: string): string {
+  return run(`${process.env.E2E_ARTISAN_CMD ?? DEFAULT_ARTISAN_CMD} tinker --execute='${php}'`);
 }
 
 /** Waits until the worker has mailed this link. E2E_MAIL_LOG_CMD replaces the kubectl command. */

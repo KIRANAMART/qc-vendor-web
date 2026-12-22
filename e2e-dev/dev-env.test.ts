@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { lastSmsLink, mailHasLink, newTestMobile, newTestName, newUlid } from './dev-env';
+import {
+  lastSmsCode,
+  lastSmsLink,
+  mailHasLink,
+  newTestMobile,
+  newTestName,
+  newUlid
+} from './dev-env';
 
 const sms = (to: string, text: string) =>
   `[2026-12-21] dev.INFO: SMS (log driver) ${JSON.stringify({ to, message: text }).replaceAll('/', '\\/')}`;
@@ -19,6 +26,17 @@ describe('vendor dev e2e helpers (KAN-175)', () => {
       'https://vendor.x/reset-password?token=res1'
     );
     expect(lastSmsLink(log, '6999999999', 'set-password')).toBeNull();
+  });
+
+  it('reads the newest code for one mobile, not the digits of the number', () => {
+    const log = [
+      sms('+916000000001', '111111 is your KiranaMart code.'),
+      sms('+916000000002', '222222 is your KiranaMart code.'),
+      sms('+916000000001', '333333 is your KiranaMart code.'),
+      sms('+916000000001', 'KiranaMart: we got your application VA-000131.')
+    ].join('\n');
+    expect(lastSmsCode(log, '6000000001')).toBe('333333');
+    expect(lastSmsCode(log, '6999999999')).toBeNull();
   });
 
   it('finds a link in the quoted-printable mail log', () => {
