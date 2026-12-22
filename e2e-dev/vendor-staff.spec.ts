@@ -7,6 +7,7 @@ import {
   waitForSmsLink,
   type TestOwner
 } from './dev-env';
+import { savePassword, signIn } from './portal';
 
 // KAN-175 (IAM-I6): vendor login and vendor staff against the REAL dev stack: browser ->
 // https://vendor.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend /vendor/v1. Two new test stores
@@ -21,22 +22,6 @@ const packer = { name: newTestName('Packer'), mobile: newTestMobile() };
 let ownerA: TestOwner;
 let ownerB: TestOwner;
 let packerEditPath = '';
-
-const pathOf = (link: string) => new URL(link).pathname + new URL(link).search;
-
-async function savePassword(page: Page, link: string, password: string) {
-  await page.goto(pathOf(link));
-  await page.getByLabel('New password').fill(password);
-  await page.getByLabel('Confirm password').fill(password);
-  await page.getByRole('button', { name: 'Save password' }).click();
-}
-
-async function signIn(page: Page, identifier: string, password: string, path = '/login') {
-  await page.goto(path);
-  await page.getByLabel('Mobile or email').fill(identifier);
-  await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-}
 
 const staffTable = (page: Page) => page.getByRole('table', { name: 'Staff' });
 const mainNav = (page: Page) => page.getByRole('navigation', { name: 'Main' });

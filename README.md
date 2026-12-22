@@ -31,7 +31,7 @@ Reset link: `/reset-password?token=mock-reset:<10-digit mobile>` (`token=expired
 With the real backend: `AUTH_MODE=laravel`, `VENDOR_API_URL=http://localhost:8001` and in qc-backend `.env` `VENDOR_PASSWORD_RESET_URL=http://localhost:3000/reset-password`, `VENDOR_INVITE_URL=http://localhost:3000/set-password`.
 
 ## Profile and locations (KAN-321)
-`/profile` and `/locations` work with the same logins. `MAP_PROVIDER=fake` in `.env.local` draws a test map (try the search with "112 outer ring"); without it the position is typed. The shop name "Daily Needs Corner" is taken.
+`/profile` and `/locations` work with the same logins. `MAP_PROVIDER=fake` in `.env.local` draws a test map (try the search with "112 outer ring"); without it the position is typed. `MAP_PROVIDER=google` shows Google Maps (keys: `.env.example`, qc-gitops `docs/google-maps.md`). The shop name "Daily Needs Corner" is taken.
 
 ## Vendor registration (KAN-320)
 Open `/register` (link on the sign-in page). With `AUTH_MODE=mock` the SMS code is always `123456` and files stay in memory. Any new mobile starts an empty application; these exist already:

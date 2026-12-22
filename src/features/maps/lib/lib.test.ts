@@ -1,17 +1,42 @@
 import { describe, expect, it } from 'vitest';
 import { moveByKey } from './arrow-keys';
 import { metresBetween, parsePoint } from './coordinates';
-import { fakeSearch } from './fake-search';
+import { circlePath } from './circle-path';
+import { fakePlaces } from './fake-places';
 import { toOffset, toPoint } from './projection';
-import { mapProvider } from './provider';
+import { mapConfig } from './provider';
 
 const BENGALURU = { latitude: 12.9716, longitude: 77.5946 };
 
 describe('map helpers', () => {
   it('refuses the drawn map in production', () => {
-    expect(mapProvider({ MAP_PROVIDER: 'fake', APP_ENV: 'dev' })).toBe('fake');
-    expect(mapProvider({ MAP_PROVIDER: 'fake', APP_ENV: 'production' })).toBe('none');
-    expect(mapProvider({})).toBe('none');
+    expect(mapConfig({ MAP_PROVIDER: 'fake', APP_ENV: 'dev' }).provider).toBe('fake');
+    expect(mapConfig({ MAP_PROVIDER: 'fake', APP_ENV: 'production' }).provider).toBe('none');
+    expect(mapConfig({}).provider).toBe('none');
+  });
+
+  it('Google needs its browser key, and the search its secret key', () => {
+    const google = { MAP_PROVIDER: 'google', GOOGLE_MAPS_BROWSER_KEY: 'browser-key' };
+    expect(mapConfig({ MAP_PROVIDER: 'google', GOOGLE_MAPS_SERVER_KEY: 's' })).toEqual({
+      provider: 'none'
+    });
+    expect(mapConfig(google)).toEqual({
+      provider: 'google',
+      google: { browserKey: 'browser-key', mapId: 'DEMO_MAP_ID' },
+      addressSearch: false
+    });
+    const all = mapConfig({ ...google, GOOGLE_MAPS_SERVER_KEY: 'server-secret' });
+    expect(all).toMatchObject({ addressSearch: true });
+    expect(JSON.stringify(all)).not.toContain('server-secret');
+  });
+
+  it('a circle path is closed and keeps its distance', () => {
+    const path = circlePath(BENGALURU, 3);
+    expect(path.at(-1)).toEqual(path[0]);
+    for (const corner of path) {
+      const away = metresBetween(BENGALURU, corner);
+      expect(Math.abs(away - 3000)).toBeLessThan(15);
+    }
   });
 
   it('reads two typed numbers as a point inside India', () => {
@@ -34,10 +59,9 @@ describe('map helpers', () => {
   });
 
   it('finds only addresses near the city', async () => {
-    expect((await fakeSearch('112 outer ring', BENGALURU)).map((p) => p.pincode)).toEqual([
-      '560070',
-      '560078'
-    ]);
-    expect(await fakeSearch('Sayyaji Rao', BENGALURU)).toEqual([]);
+    const found = await fakePlaces.suggest('112 outer ring', BENGALURU, 's');
+    expect(found.map(({ id }) => id)).toEqual(['orr-bsk', 'orr-jpn']);
+    expect(await fakePlaces.details('orr-jpn', 's')).toMatchObject({ pincode: '560078' });
+    expect(await fakePlaces.suggest('Sayyaji Rao', BENGALURU, 's')).toEqual([]);
   });
 });

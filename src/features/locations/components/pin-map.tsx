@@ -44,12 +44,14 @@ export function PinMap({
         return (
           <div className='flex flex-col gap-2'>
             <div className='relative'>
-              <AddressSearch search={adapter.searchAddress} near={near} onPick={onPick} />
+              {adapter.places && (
+                <AddressSearch places={adapter.places} near={near} onPick={onPick} />
+              )}
               <adapter.ShopMap
                 label={
                   pin
                     ? `Map with your shop${radiusKm ? ` and ${radiusKm} km delivery area` : ''}. Arrow keys move the pin.`
-                    : 'Map. Tap to place the pin on your shop, or use the arrow keys.'
+                    : 'Map. Tap to place the pin on your shop.'
                 }
                 pin={pin}
                 centre={centre}
@@ -68,7 +70,9 @@ export function PinMap({
             <p id='pin-help' className='text-muted-foreground text-sm'>
               {pin
                 ? 'Drag the pin until it is on your shop door.'
-                : 'Search your address, or tap the map to place the pin.'}
+                : adapter.places
+                  ? 'Search your address, or tap the map to place the pin.'
+                  : 'Tap the map to place the pin.'}
               {areaChanged && saved.radius_km !== null && ' The dotted line is the saved area.'}
             </p>
             {invalid && (

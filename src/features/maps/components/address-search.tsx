@@ -1,21 +1,22 @@
 'use client';
 
 import { Input } from '@kiranamart/ui-web';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
 import { useEffect, useId, useState, type KeyboardEvent } from 'react';
-import type { FoundPlace, MapAdapter, MapPoint } from '../types';
+import type { FoundPlace, MapPoint, PlaceFinder, PlaceSuggestion } from '../types';
 import { PlaceOption } from './place-option';
 
 const MIN_LETTERS = 3;
 const WAIT_MS = 300;
+const newSession = () => crypto.randomUUID();
 
 /** Suggestions while typing, from 3 letters (VND-W4). Arrow keys and Enter pick one. */
 export function AddressSearch({
-  search,
+  places: finder,
   near,
   onPick
 }: {
-  search: MapAdapter['searchAddress'];
+  places: PlaceFinder;
   near: MapPoint;
   onPick: (place: FoundPlace) => void;
 }) {
@@ -24,6 +25,8 @@ export function AddressSearch({
   const [query, setQuery] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
+  // All searches up to the picked place are one session, so it ends there.
+  const [session, setSession] = useState(newSession);
 
   useEffect(() => {
     const timer = setTimeout(() => setQuery(text.trim()), WAIT_MS);
@@ -32,26 +35,40 @@ export function AddressSearch({
 
   const long = query.length >= MIN_LETTERS && text.trim().length >= MIN_LETTERS;
   const found = useQuery({
+    // Not the session: the same text has the same answer.
     queryKey: ['address-search', query, near],
-    queryFn: () => search(query, near),
+    queryFn: () => finder.suggest(query, near, session),
     enabled: open && long,
     retry: false,
     placeholderData: keepPreviousData
   });
+  const details = useMutation({
+    mutationFn: ({ id: placeId }: PlaceSuggestion) => finder.details(placeId, session)
+  });
   const places = open && long ? (found.data ?? []) : [];
   const current = Math.min(active, places.length - 1);
   const message = !(open && long)
-    ? null
+    ? details.isError
+      ? "Couldn't open this address. Pick it again, or tap the map to place the pin."
+      : details.isPending
+        ? 'Opening the address…'
+        : null
     : found.isError
       ? "Couldn't search now. Tap the map to place the pin."
       : found.data?.length === 0
         ? 'No address found. Try the area, or tap the map.'
         : null;
 
-  const pick = (place: FoundPlace) => {
-    setText(place.street);
+  const pick = (place: PlaceSuggestion) => {
+    setText(place.title);
     setOpen(false);
-    onPick(place);
+    // Here and not in useMutation: these are dropped after reset().
+    details.mutate(place, {
+      onSuccess: (found) => {
+        setSession(newSession());
+        onPick(found);
+      }
+    });
   };
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'Enter') {
@@ -84,6 +101,8 @@ export function AddressSearch({
         value={text}
         className='bg-background h-10'
         onChange={(event) => {
+          // Typing on: the answer for an earlier pick must not move the pin any more.
+          details.reset();
           setText(event.target.value);
           setOpen(true);
           setActive(0);

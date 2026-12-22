@@ -7,7 +7,7 @@ export const metresPerLongitude = ({ latitude }: MapPoint) =>
   METRES_PER_DEGREE * Math.cos((latitude * Math.PI) / 180);
 
 /** The box, in degrees, that holds every circle completely. */
-export function areaBounds(areas: MapArea[]) {
+export function areaBounds(areas: Pick<MapArea, 'point' | 'radiusKm'>[]) {
   const sides = areas.map(({ point, radiusKm }) => {
     const up = (radiusKm * 1000) / METRES_PER_DEGREE;
     const right = (radiusKm * 1000) / metresPerLongitude(point);

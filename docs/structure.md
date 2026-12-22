@@ -65,7 +65,8 @@ e2e-dev/                       Playwright test against the real dev stack (not C
 - **The backend decides what a role sees.** `profile.view`, `locations.view` and `locations.switch` = owner and manager, `profile.manage` and `locations.manage` = owner. Owner and bank account are null for a manager.
 - **One location form** (`features/locations/components/location-form.tsx`, `hooks/use-location-form.ts`) for add and edit. It always sends the whole form plus `version`; a version conflict locks the form until Reload. Address and pin are enough to save, hours and area can follow (`status: setup`).
 - **A question before orders are affected:** `lib/save-warning.ts` asks before a smaller area, a moved pin or hours that stop orders now. The hours rules live in `lib/opening-hours/`, not in the components.
-- **Screens never import a map library.** They use the adapter from `features/maps` (`ShopMap`, `AreaMap`, `searchAddress`). `MAP_PROVIDER`: `none` = type latitude and longitude, `fake` = drawn test map (not in production). KAN-325 adds Google as one more adapter.
+- **Screens never import a map library.** They use the adapter from `features/maps` (`ShopMap`, `AreaMap`, `places`). `MAP_PROVIDER`: `none` = type latitude and longitude, `fake` = drawn test map (not in production), `google` = Google Maps. Another map = one more adapter.
+- **Two Google keys (KAN-325).** The browser key only draws the map and is public (limited to our website). The address search runs on our server (`POST /api/places/search`, then `/api/places/details` for the picked line; `src/lib/places/google`) with the secret server key: signed in, `locations.manage`, at most 60 searches and 20 details a minute per user. One search uses one session token from the first letter to the pick, because Google bills per session. No server key = no search box, the pin is tapped or dragged. No browser key, or the map doesn't load = the position is typed.
 - Vendors with stock in our dark stores (`delivery_mode: dark_store_stock`) have no hours, area, switch or map.
 
 ## SOLID in practice
@@ -75,7 +76,7 @@ e2e-dev/                       Playwright test against the real dev stack (not C
 - **Depend on the contract:** data comes from the typed `@kiranamart/api-vendor` client. A vendor id is never sent from the browser; the backend scopes data to the logged-in vendor.
 
 ## Runtime config (one image for all environments)
-`SITE_URL`, `APP_ENV` and `MAP_PROVIDER` are read per request (`connection()`), not at build time.
+`SITE_URL`, `APP_ENV`, `MAP_PROVIDER` and `GOOGLE_MAPS_*` are read per request (`connection()`), not at build time.
 
 ## Docker
 Multi-stage build (`deps`, `build`, `run`). The run stage is `node:22-alpine` with Next `standalone`, runs as the `node` user on port 3000, `HEALTHCHECK` on `/api/health`. The GitHub Packages token is passed only as a BuildKit secret: `--secret id=npmrc,src=$HOME/.npmrc`.

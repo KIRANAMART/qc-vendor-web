@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { DARK_STORE, MANAGER, OWNER, OWNER_ONLY_STORE, signIn } from './helpers';
 
 // KAN-321 (VND-F4.2): locations and the delivery area, against the mock /vendor/v1 backend with
-// the drawn test map (MAP_PROVIDER=fake). Google's map comes with KAN-325.
+// the drawn test map (MAP_PROVIDER=fake). Google's map: src/features/maps/google-maps.test.tsx.
 
 const areaOf = (page: Page) => page.locator('[data-circle="area"]');
 const radius = (page: Page) => page.getByLabel('Deliver up to (km)', { exact: true });

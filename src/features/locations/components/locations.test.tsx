@@ -53,7 +53,7 @@ const show = (page: ReactNode, adapter?: MapAdapter) =>
     <QueryClientProvider
       client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
     >
-      <MapAdapterProvider provider='fake' {...(adapter ? { adapter } : {})}>
+      <MapAdapterProvider config={{ provider: 'fake' }} {...(adapter ? { adapter } : {})}>
         {page}
       </MapAdapterProvider>
     </QueryClientProvider>
@@ -147,7 +147,7 @@ describe('LocationCreate', () => {
     show(<LocationCreate />, {
       ShopMap: BrokenMap,
       AreaMap: () => null,
-      searchAddress: async () => []
+      places: null
     });
     fireEvent.click(await screen.findByRole('button', { name: 'break' }));
     expect(screen.getByText("The map didn't load")).toBeInTheDocument();

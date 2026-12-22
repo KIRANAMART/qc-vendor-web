@@ -1,5 +1,5 @@
 import { cn } from '@kiranamart/ui-web';
-import type { FoundPlace } from '../types';
+import type { PlaceSuggestion } from '../types';
 
 export function PlaceOption({
   id,
@@ -8,7 +8,7 @@ export function PlaceOption({
   onPick
 }: {
   id: string;
-  place: FoundPlace;
+  place: PlaceSuggestion;
   selected: boolean;
   onPick: () => void;
 }) {
@@ -28,12 +28,8 @@ export function PlaceOption({
       onClick={onPick}
       onKeyDown={(event) => event.key === 'Enter' && onPick()}
     >
-      <span className='font-medium'>{place.street}</span>
-      <span className='text-muted-foreground'>
-        {[place.area, [place.city, place.pincode].filter(Boolean).join(' ')]
-          .filter(Boolean)
-          .join(', ')}
-      </span>
+      <span className='font-medium'>{place.title}</span>
+      <span className='text-muted-foreground'>{place.subtitle}</span>
     </div>
   );
 }

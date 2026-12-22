@@ -5,6 +5,8 @@ import { execSync } from 'node:child_process';
 
 /** Vendor web under test (dev by default). */
 export const DEV_BASE_URL = process.env.E2E_BASE_URL ?? 'https://vendor.130-210-93-66.sslip.io';
+/** Backend behind Kong, for what customers see (KAN-325). */
+export const API_URL = process.env.E2E_API_URL ?? 'https://api.130-210-93-66.sslip.io';
 
 const DEFAULT_ARTISAN_CMD = 'kubectl -n kiranamart-dev exec deploy/qc-backend-api -- php artisan';
 /** Links by SMS: written by the API pod right away. */
@@ -150,13 +152,18 @@ export interface TestOwner {
  * Creates a new store owner on the backend (identity:create-vendor-owner) and returns the invite link.
  * With kubectl exec the SMS is logged to the command's own output (stderr), not to the pod log; a local
  * backend writes it to its log file, so that is read next. E2E_ARTISAN_CMD replaces the kubectl command.
+ * Without `vendorId` the store is only a login: no profile and no locations.
  */
-export async function createTestOwner(tag: string, name: string): Promise<TestOwner> {
+export async function createTestOwner(
+  tag: string,
+  name: string,
+  vendorId = newUlid()
+): Promise<TestOwner> {
   const mobile = newTestMobile();
   const email = newTestEmail(tag);
   const artisan = process.env.E2E_ARTISAN_CMD ?? DEFAULT_ARTISAN_CMD;
   const output = run(
-    `${artisan} identity:create-vendor-owner ${newUlid()} "${name}" ${mobile} --email=${email} 2>&1`
+    `${artisan} identity:create-vendor-owner ${vendorId} "${name}" ${mobile} --email=${email} 2>&1`
   );
   const inviteLink =
     lastSmsLink(output, mobile, 'set-password') ?? (await waitForSmsLink(mobile, 'set-password'));

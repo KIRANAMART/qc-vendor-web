@@ -101,10 +101,8 @@ describe('what the form sends', () => {
 
   it('a found address fills only empty boxes', () => {
     const place = {
-      id: '1',
       street: '112, Outer Ring Road',
       area: 'Banashankari',
-      city: 'Bengaluru',
       pincode: '560070',
       point: { latitude: 12.9, longitude: 77.5 }
     };

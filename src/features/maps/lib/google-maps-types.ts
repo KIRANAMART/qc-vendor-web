@@ -1,0 +1,107 @@
+// The small part of the Google Maps JavaScript API that the maps use. Written down here
+// instead of adding @types/google.maps, so only the google-* files and the loader know Google.
+
+import type { MapPoint } from '../types';
+
+export interface LatLngLiteral {
+  lat: number;
+  lng: number;
+}
+
+// 6 decimals is 10 cm, as the backend saves it.
+export const toMapPoint = ({ lat, lng }: LatLngLiteral): MapPoint => ({
+  latitude: Number(lat.toFixed(6)),
+  longitude: Number(lng.toFixed(6))
+});
+
+export interface LatLngBoundsLiteral {
+  north: number;
+  south: number;
+  east: number;
+  west: number;
+}
+
+export interface GoogleMap {
+  fitBounds(bounds: LatLngBoundsLiteral, padding?: number): void;
+  setCenter(point: LatLngLiteral): void;
+  setZoom(zoom: number): void;
+  getCenter(): { toJSON(): LatLngLiteral } | undefined;
+  addListener(
+    event: 'click',
+    listener: (event: { latLng: { toJSON(): LatLngLiteral } | null }) => void
+  ): unknown;
+}
+
+export interface GoogleMapOptions {
+  mapId: string;
+  center: LatLngLiteral;
+  zoom: number;
+  gestureHandling: 'cooperative';
+  clickableIcons: boolean;
+  fullscreenControl: boolean;
+  streetViewControl: boolean;
+  mapTypeControl: boolean;
+  mapTypeControlOptions: { position: number };
+}
+
+/** A custom element: it fires DOM events such as `gmp-dragend`. */
+export interface AdvancedMarker extends HTMLElement {
+  map: GoogleMap | null;
+  position: LatLngLiteral | null;
+  gmpDraggable: boolean;
+}
+
+/** A circle or a line. */
+export interface GoogleShape {
+  /** Null takes it off the map. */
+  setMap(map: GoogleMap | null): void;
+}
+
+export interface GoogleCircleOptions {
+  map: GoogleMap;
+  center: LatLngLiteral;
+  /** Metres. */
+  radius: number;
+  strokeColor: string;
+  strokeOpacity: number;
+  strokeWeight: number;
+  fillColor: string;
+  fillOpacity: number;
+  clickable: boolean;
+}
+
+/** Google has no dashed lines: an invisible line with a small dash drawn on it again and again. */
+export interface GooglePolylineOptions {
+  map: GoogleMap;
+  path: LatLngLiteral[];
+  clickable: boolean;
+  strokeOpacity: 0;
+  icons: {
+    icon: {
+      path: string;
+      scale: number;
+      strokeColor: string;
+      strokeOpacity: number;
+      strokeWeight: number;
+    };
+    offset: string;
+    repeat: string;
+  }[];
+}
+
+export interface GoogleMapsLibraries {
+  Circle: new (options: GoogleCircleOptions) => GoogleShape;
+  Polyline: new (options: GooglePolylineOptions) => GoogleShape;
+  Map: new (element: HTMLElement, options: GoogleMapOptions) => GoogleMap;
+  AdvancedMarkerElement: new (options: {
+    map: GoogleMap;
+    position: LatLngLiteral;
+    title: string;
+    gmpDraggable?: boolean;
+  }) => AdvancedMarker;
+}
+
+export interface GoogleMapsNamespace {
+  importLibrary(name: 'maps'): Promise<Pick<GoogleMapsLibraries, 'Map' | 'Circle' | 'Polyline'>>;
+  importLibrary(name: 'marker'): Promise<Pick<GoogleMapsLibraries, 'AdvancedMarkerElement'>>;
+}
