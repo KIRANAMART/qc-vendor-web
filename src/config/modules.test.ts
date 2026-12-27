@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getModule, modulesFor, VENDOR_MODULES } from './modules';
 
-const SHOP = ['locations.view', 'profile.view'];
+const SHOP = ['listings.view', 'locations.view', 'profile.view'];
 const OWNER = ['staff.view', 'staff.manage', 'orders.view', 'inventory.view', ...SHOP];
 const MANAGER = ['staff.view', 'orders.view', 'inventory.view', ...SHOP];
 const PACKER = ['orders.view', 'orders.pack'];
@@ -13,6 +13,7 @@ describe('VENDOR_MODULES', () => {
     expect(VENDOR_MODULES.map((m) => m.code)).toEqual([
       'overview',
       'orders',
+      'products',
       'inventory',
       'locations',
       'staff',
@@ -31,7 +32,14 @@ describe('VENDOR_MODULES', () => {
 
   it('shows Staff only to the owner, and packers only their orders', () => {
     expect(codes(OWNER)).toEqual(VENDOR_MODULES.map((m) => m.code));
-    expect(codes(MANAGER)).toEqual(['overview', 'orders', 'inventory', 'locations', 'profile']);
+    expect(codes(MANAGER)).toEqual([
+      'overview',
+      'orders',
+      'products',
+      'inventory',
+      'locations',
+      'profile'
+    ]);
     expect(codes(PACKER)).toEqual(['overview', 'orders']);
   });
 });

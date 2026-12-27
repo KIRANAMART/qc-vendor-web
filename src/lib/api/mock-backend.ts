@@ -10,6 +10,7 @@ import {
   type MockVendorUser
 } from '@/lib/auth/adapters/mock-store';
 import { toVendorUser } from '@/lib/auth/adapters/mock';
+import { mockCatalog } from './mock-catalog';
 import { mockPartners } from './mock-partners';
 import { problem } from './problem';
 
@@ -103,6 +104,17 @@ export async function mockBackend(
       method,
       path: path.slice(1),
       body,
+      user: viewer,
+      permissions,
+      requestId
+    });
+  }
+  if (path[0] === 'catalog') {
+    return mockCatalog({
+      method: req.method,
+      path: path.slice(1),
+      query: new URL(req.url).searchParams,
+      body: await readBody(req),
       user: viewer,
       permissions,
       requestId

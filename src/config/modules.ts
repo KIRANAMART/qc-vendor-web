@@ -5,6 +5,7 @@ import {
   Package,
   ShoppingBag,
   Store,
+  Tags,
   Users
 } from 'lucide-react';
 
@@ -12,7 +13,7 @@ import {
 // are all built from it, so a new module is added here once. `permission` (KAN-169) hides a
 // module from users without that backend permission; the page itself also refuses them (403).
 export type VendorModule = {
-  code: 'overview' | 'orders' | 'inventory' | 'locations' | 'staff' | 'profile';
+  code: 'overview' | 'orders' | 'products' | 'inventory' | 'locations' | 'staff' | 'profile';
   label: string;
   /** One line shown on the overview card. */
   summary: string;
@@ -40,6 +41,15 @@ export const VENDOR_MODULES: readonly VendorModule[] = [
     href: '/orders',
     icon: ShoppingBag,
     permission: 'orders.view',
+    section: 'main'
+  },
+  {
+    code: 'products',
+    label: 'Products',
+    summary: 'What you sell, picked from our catalog.',
+    href: '/products',
+    icon: Tags,
+    permission: 'listings.view',
     section: 'main'
   },
   {

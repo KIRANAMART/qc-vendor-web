@@ -1,0 +1,26 @@
+import { FormAlert } from '@/features/auth/components/form-alert';
+import { plural } from '../../shared/lib/names';
+import type { ListingStatus } from '../../types';
+
+/** What a tab means, where the badge alone doesn't say what to do. */
+export function TabNote({ status, count }: { status?: ListingStatus; count: number }) {
+  if (count === 0) return null;
+  if (status === 'stopped') {
+    return (
+      <FormAlert tone='warning'>
+        <strong>We took {plural(count, 'product')} of yours off sale.</strong> You can&apos;t switch
+        them on yourself. They come back when we allow them again. Questions? Contact partner
+        support.
+      </FormAlert>
+    );
+  }
+  if (status === 'to_finish') {
+    return (
+      <FormAlert tone='info'>
+        Customers can&apos;t see these yet. A product goes on sale by itself as soon as it has your
+        price and stock. Setting them here opens soon.
+      </FormAlert>
+    );
+  }
+  return null;
+}

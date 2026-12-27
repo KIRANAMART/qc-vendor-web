@@ -25,6 +25,13 @@ export const formatDay = (day: string) =>
     timeZone: 'UTC'
   });
 
+/** "20 Dec 2026" */
+export const formatDate = (iso: string) => formatDateTime(iso).split(',')[0];
+
+/** "20 Dec" */
+export const formatDayMonth = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: TZ });
+
 /** Today in India plus some days, as yyyy-mm-dd. */
 export const indiaDay = (plusDays = 0, now = new Date()) =>
   new Date(now.getTime() + plusDays * 86_400_000).toLocaleDateString('en-CA', { timeZone: TZ });

@@ -25,3 +25,7 @@ export const PROFILE_VIEW = 'profile.view';
 export const PROFILE_MANAGE = 'profile.manage';
 export const LOCATIONS_VIEW = 'locations.view';
 export const LOCATIONS_MANAGE = 'locations.manage';
+
+/** Products of the vendor, our catalog and its product requests (KAN-371). Owner and manager have both. */
+export const LISTINGS_VIEW = 'listings.view';
+export const LISTINGS_MANAGE = 'listings.manage';
