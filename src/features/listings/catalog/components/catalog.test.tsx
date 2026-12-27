@@ -30,7 +30,9 @@ describe('Catalog', () => {
       pack_size_ids: ['basmati_2'],
       location_ids: ['loc_jayanagar']
     });
-    expect(await (await table()).findByRole('button', { name: /Add a size/ })).toBeInTheDocument();
+    expect(
+      await (await table()).findByRole('button', { name: 'Add a size for Basmati Rice' })
+    ).toBeInTheDocument();
   });
 
   it('leads from a search without a result to a request', async () => {

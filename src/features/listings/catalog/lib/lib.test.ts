@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { CatalogPackSize } from '../../types';
+import type { CatalogPackSize, CatalogProduct } from '../../types';
+import { addLabel } from './add-label';
 import { brandRuleText } from './brand-rule';
 import { fromMrpText } from './from-mrp';
 import { soldEverywhere, soldText } from './sold-at';
@@ -30,6 +31,20 @@ describe('soldText', () => {
     expect(soldEverywhere(size(1, 'a'), [A, B], false)).toBe(false);
     expect(soldEverywhere(size(1), [], false)).toBe(false);
     expect(soldEverywhere(size(1, null), [], true)).toBe(true);
+  });
+});
+
+describe('addLabel', () => {
+  const text = (added: CatalogProduct['added'], ...pack_sizes: CatalogPackSize[]) =>
+    addLabel({ added, name: 'Rice', pack_sizes } as CatalogProduct);
+
+  it('says what is missing', () => {
+    expect(text('none', size(1))).toEqual({ text: 'Add', full: 'Add Rice' });
+    expect(text('some', size(1, 'a'), size(2)).text).toBe('Add size');
+    expect(text('some', size(1, 'a'), size(2, 'b'))).toEqual({
+      text: 'Add location',
+      full: 'Add a location for Rice'
+    });
   });
 });
 

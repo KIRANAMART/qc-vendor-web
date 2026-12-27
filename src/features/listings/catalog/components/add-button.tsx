@@ -2,19 +2,20 @@
 
 import { Badge, Button } from '@kiranamart/ui-web';
 import type { CatalogProduct } from '../../types';
+import { addLabel } from '../lib/add-label';
 
 export function AddButton({ product, onAdd }: { product: CatalogProduct; onAdd: () => void }) {
-  const { added, name } = product;
-  if (added === 'all') return <Badge variant='success'>You sell it</Badge>;
+  if (product.added === 'all') return <Badge variant='success'>You sell it</Badge>;
+  const { text, full } = addLabel(product);
   return (
     <Button
       variant='outline'
       size='lg'
       className='min-h-11 md:min-h-9'
-      aria-label={added === 'some' ? `Add a size of ${name}` : `Add ${name}`}
+      aria-label={full}
       onClick={onAdd}
     >
-      {added === 'some' ? 'Add size' : 'Add'}
+      {text}
     </Button>
   );
 }

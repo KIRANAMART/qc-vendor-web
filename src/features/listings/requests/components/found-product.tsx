@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { sizesText } from '../../shared/lib/names';
 import { addPath } from '../../shared/lib/paths';
 import type { CatalogProduct } from '../../types';
+import { addLabel } from '../../catalog/lib/add-label';
 import { CheckRowCard } from './check-row-card';
 
 /** A product we have; Add opens its panel in the catalog. */
@@ -14,6 +15,7 @@ export function FoundProduct({
   main?: boolean;
 }) {
   const { id, name, brand, image, added } = product;
+  const label = addLabel(product);
   return (
     <CheckRowCard
       title={name}
@@ -25,10 +27,10 @@ export function FoundProduct({
       ) : (
         <Link
           href={addPath(id)}
-          aria-label={added === 'some' ? `Add a size of ${name}` : `Add ${name}`}
+          aria-label={label.full}
           className={cn(buttonVariants({ size: 'lg', variant: main ? 'default' : 'outline' }))}
         >
-          {added === 'some' ? 'Add size' : 'Add'}
+          {label.text}
         </Link>
       )}
     </CheckRowCard>

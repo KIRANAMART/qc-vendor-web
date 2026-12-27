@@ -8,6 +8,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { getAuthAdapter } from '@/lib/auth/adapters';
 import { REFRESH_COOKIE, REMEMBER_COOKIE, safeNextPath } from '@/lib/auth/config';
 import { AuthError } from '@/lib/auth/errors';
+import { refreshOnce } from '@/lib/auth/refresh-once';
 import { authErrorResponse, crossSite } from '@/lib/auth/route';
 import { clearSessionCookies, isSameOriginJson, setSessionCookies } from '@/lib/auth/session';
 import type { AuthTokens } from '@/lib/auth/types';
@@ -21,15 +22,15 @@ async function refreshTokens(): Promise<{ tokens: AuthTokens; remember: boolean 
     });
   }
   try {
-    const { tokens } = await getAuthAdapter().refresh(refreshToken);
+    const { tokens } = await refreshOnce(refreshToken, (token) => getAuthAdapter().refresh(token));
     return { tokens, remember: jar.has(REMEMBER_COOKIE) };
   } catch (e) {
     return e instanceof AuthError ? e : new AuthError('SERVER_ERROR');
   }
 }
 
-/** A backend outage keeps the session for the next try; a refused token ends it. */
-const endsSession = (error: AuthError) => error.code !== 'SERVER_ERROR';
+/** A refused token ends the session; an outage or too many calls keep it for the next try. */
+const endsSession = ({ status }: AuthError) => status === 401 || status === 403;
 
 export async function GET(req: NextRequest) {
   const next = safeNextPath(req.nextUrl.searchParams.get('next'));

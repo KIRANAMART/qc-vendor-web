@@ -20,6 +20,7 @@ src/
     api/health/route.ts        probe for Docker HEALTHCHECK and Kubernetes
     forbidden.tsx              403 page for a role that can't open a page
     layout.tsx                 <html lang="en-IN">, fonts, globals.css, metadata (noindex)
+    error.tsx                  a portal page that could not load: still signed in, Try again (KAN-383)
     not-found.tsx  robots.ts   robots.txt always "Disallow: /" (private portal)
   config/
     site.ts                    portal settings from env (runtime)
@@ -40,9 +41,11 @@ src/
     nav/is-active.ts           which nav link is the current page
     security/headers.ts        security headers + request id (used by proxy.ts)
     auth/                      config (cookies, AUTH_MODE), session (cookies, requireVendorUser, requirePermission),
-                               guard (proxy rules), permissions, adapters mock | laravel, password policy
+                               guard (proxy rules), permissions, adapters mock | laravel, password policy,
+                               refresh-once (one refresh for requests at the same time)
     api/                       @kiranamart/api-vendor: backend.ts (server), browser-client.ts, forward-to-backend.ts,
-                               mock-backend.ts (AUTH_MODE=mock), api-error, unwrap, session-expired (401 -> refresh)
+                               mock-backend.ts (AUTH_MODE=mock), api-error, unwrap, session-expired (401 -> refresh),
+                               renew-session (refresh without leaving the page)
     catalog/                   photo rules of product requests, send-photo.ts
     registration/              applicant session cookie, page paths, file rules, send-document.ts, open-document.ts
   proxy.ts                     X-Request-Id + security headers; signed-out visitors -> /login?next=
@@ -79,6 +82,12 @@ e2e-dev/                       Playwright test against the real dev stack (not C
 - **Photos upload as soon as they are picked** (`requests/hooks/use-photo-uploads.ts`): browser -> `POST /api/catalog/photos` -> signed link -> bucket -> backend check, like the KYC files (`lib/api/signed-upload.ts` is shared). The request only names their ids. Sending the same photos twice gives the same request, so trying again is safe.
 - **Drafts** (`lib/forms/draft.ts`) stay in this browser for 7 days, one per person, and are removed on sending and on sign out. Photos nobody sends are deleted by the backend after 7 days.
 - Stock in our dark stores: no location anywhere on these screens.
+- The add button says what is missing: a size nobody added yet, or only a location (`catalog/lib/add-label.ts`, KAN-383).
+
+## Session renewal (KAN-383)
+- **A refresh token works once.** Pages, tabs and uploads that find the 15 min token ended at the same moment share one refresh through `refreshOnce` (kept 30 s in the memory of this server). More than one replica needs a shared store first, for example Redis.
+- **Only a refused token (401, 403) signs out.** When the backend is down or says "too many requests", the cookies stay and the page shows `error.tsx`. `getCurrentVendorUser()` returns null in that case; `requireVendorUser()` throws.
+- **Uploads renew the session themselves** (`renewSession`, then the file once more), because a redirect would lose the form.
 
 ## SOLID in practice
 - **One reason to change per file:** a page only composes, a component only renders, a hook only calls the API for one operation, `modules.ts` only lists modules.

@@ -54,20 +54,27 @@ export function clearSessionCookies(res: NextResponse): void {
   res.cookies.set(SESSION_FLAG_COOKIE, '', { ...baseCookie, path: '/', maxAge: 0 });
 }
 
-/** The signed-in vendor user for this request (asked once per request), or null. */
-export const getCurrentVendorUser = cache(async (): Promise<VendorUser | null> => {
+/** The signed-in vendor user for this request (asked once per request), or null when signed out. */
+const findVendorUser = cache(async (): Promise<VendorUser | null> => {
   const token = (await cookies()).get(ACCESS_COOKIE)?.value;
-  if (!token) return null;
+  return token ? getAuthAdapter().me(token) : null;
+});
+
+/** The same for the sign-in page and our own routes: null also when the backend can't tell. */
+export async function getCurrentVendorUser(): Promise<VendorUser | null> {
   try {
-    return await getAuthAdapter().me(token);
+    return await findVendorUser();
   } catch {
     return null;
   }
-});
+}
 
-/** Portal pages: the user, or a redirect to /login?next=<this page>. */
+/**
+ * Portal pages: the user, or a redirect to /login?next=<this page>. When the backend is down or
+ * refuses for now (too many calls), the user is still signed in: src/app/error.tsx (KAN-383).
+ */
 export async function requireVendorUser(path = '/'): Promise<VendorUser> {
-  const user = await getCurrentVendorUser();
+  const user = await findVendorUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(path)}&reason=expired`);
   return user;
 }
