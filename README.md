@@ -30,6 +30,9 @@ More commands and the folder rules: [CLAUDE.md](CLAUDE.md) and [docs/structure.m
 Reset link: `/reset-password?token=mock-reset:<10-digit mobile>` (`token=expired` = expired link). 5 wrong passwords lock that login for 15 minutes (restart `pnpm dev` to reset the mock data).
 With the real backend: `AUTH_MODE=laravel`, `VENDOR_API_URL=http://localhost:8001` and in qc-backend `.env` `VENDOR_PASSWORD_RESET_URL=http://localhost:3000/reset-password`, `VENDOR_INVITE_URL=http://localhost:3000/set-password`.
 
+## Products and requests (KAN-377)
+With `AUTH_MODE=mock` the owner and the manager of Sharma Kirana (first two logins) have about 30 made-up products and seven requests, one for each answer. Search the catalog for `floor` (not registered for it) or `dragon` (we don't have it). In a new request, `basmati rice` is found, `oat drink` has something similar and `ragi flour` was asked for already. Photos need at least 800 x 800 px and are not kept. Restart `pnpm dev` to reset the data.
+
 ## Profile and locations (KAN-321)
 `/profile` and `/locations` work with the same logins. `MAP_PROVIDER=fake` in `.env.local` draws a test map (try the search with "112 outer ring"); without it the position is typed. `MAP_PROVIDER=google` shows Google Maps (keys: `.env.example`, qc-gitops `docs/google-maps.md`). The shop name "Daily Needs Corner" is taken.
 

@@ -2,6 +2,7 @@
 
 import { DropdownMenuItem } from '@kiranamart/ui-web';
 import { LogOut } from 'lucide-react';
+import { clearDrafts } from '@/lib/forms/draft';
 import { useLogout } from '../api/use-logout';
 
 /** Sign out of this device (no confirm, IAM-W6), then the login page says "You are signed out". */
@@ -11,6 +12,7 @@ export function SignOutMenuItem() {
     <DropdownMenuItem
       disabled={logout.isPending}
       onClick={async () => {
+        clearDrafts();
         try {
           await logout.mutateAsync();
         } catch {

@@ -35,7 +35,7 @@ src/
                                use-<x>-list.ts, use-<x>.ts, use-create-<x>.ts, use-update-<x>.ts, use-delete-<x>.ts
     schemas/                   zod schema per entity (forms)
   lib/
-    forms/                     use-leave-guard, use-snapshot, server-errors (field messages of the backend)
+    forms/                     use-leave-guard, use-snapshot, draft, server-errors (field messages of the backend)
     opening-hours/calendar.ts  open now / opens when, always in Indian time
     nav/is-active.ts           which nav link is the current page
     security/headers.ts        security headers + request id (used by proxy.ts)
@@ -43,6 +43,7 @@ src/
                                guard (proxy rules), permissions, adapters mock | laravel, password policy
     api/                       @kiranamart/api-vendor: backend.ts (server), browser-client.ts, forward-to-backend.ts,
                                mock-backend.ts (AUTH_MODE=mock), api-error, unwrap, session-expired (401 -> refresh)
+    catalog/                   photo rules of product requests, send-photo.ts
     registration/              applicant session cookie, page paths, file rules, send-document.ts, open-document.ts
   proxy.ts                     X-Request-Id + security headers; signed-out visitors -> /login?next=
   styles/globals.css           Tailwind + design system CSS only
@@ -68,6 +69,16 @@ e2e-dev/                       Playwright test against the real dev stack (not C
 - **Screens never import a map library.** They use the adapter from `features/maps` (`ShopMap`, `AreaMap`, `places`). `MAP_PROVIDER`: `none` = type latitude and longitude, `fake` = drawn test map (not in production), `google` = Google Maps. Another map = one more adapter.
 - **Two Google keys (KAN-325).** The browser key only draws the map and is public (limited to our website). The address search runs on our server (`POST /api/places/search`, then `/api/places/details` for the picked line; `src/lib/places/google`) with the secret server key: signed in, `locations.manage`, at most 60 searches and 20 details a minute per user. One search uses one session token from the first letter to the pick, because Google bills per session. No server key = no search box, the pin is tapped or dragged. No browser key, or the map doesn't load = the position is typed.
 - Vendors with stock in our dark stores (`delivery_mode: dark_store_stock`) have no hours, area, switch or map.
+
+## Products and product requests (KAN-377)
+- **One listing = one pack size at one location.** The backend says if it is `live`, `paused`, `to_finish` or `stopped`; `my-products/lib/status.ts` only puts it into words. Our own switch works on live and paused ones. Until prices (KAN-83) and stock (KAN-84) exist, new listings stay `to_finish`.
+- **Bulk calls answer `done` and `failed`.** Always show both (`my-products/lib/results.ts`). Removing one product uses the bulk call too, because it can cover other locations.
+- **The address holds the state** of the lists (`shared/hooks/use-url-state.ts`): search, category, tab, page, and the open add panel (`?add=`), so Back and a shared link work. The picked location is also kept in the browser.
+- **Check first, then the form.** `/products/requests/new` asks for a barcode or name and shows what we have (`requests/components/check-answer.tsx`). The form opens with `?name=` or `?barcode=`, or with a draft.
+- **One request form** for new and Send again. The rules are the backend's (KAN-371): questions for food only, no label and barcode for loose items, no location for stock in our dark stores. `toBody` leaves out what is not asked, because the backend refuses it.
+- **Photos upload as soon as they are picked** (`requests/hooks/use-photo-uploads.ts`): browser -> `POST /api/catalog/photos` -> signed link -> bucket -> backend check, like the KYC files (`lib/api/signed-upload.ts` is shared). The request only names their ids. Sending the same photos twice gives the same request, so trying again is safe.
+- **Drafts** (`lib/forms/draft.ts`) stay in this browser for 7 days, one per person, and are removed on sending and on sign out. Photos nobody sends are deleted by the backend after 7 days.
+- Stock in our dark stores: no location anywhere on these screens.
 
 ## SOLID in practice
 - **One reason to change per file:** a page only composes, a component only renders, a hook only calls the API for one operation, `modules.ts` only lists modules.
