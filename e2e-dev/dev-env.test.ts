@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   lastSmsCode,
   lastSmsLink,
+  lastSmsWith,
   mailHasLink,
   newTestMobile,
   newTestName,
@@ -49,5 +50,20 @@ describe('vendor dev e2e helpers (KAN-175)', () => {
     expect(newTestMobile()).toMatch(/^6\d{9}$/);
     expect(newTestName('Packer')).toMatch(/^Packer [A-J][a-j]{5}$/);
     expect(newUlid()).toMatch(/^[0-7][0-9A-HJKMNP-TV-Z]{25}$/);
+  });
+});
+
+describe('lastSmsWith', () => {
+  const line = (mobile: string, message: string) =>
+    `[2026-12-27] local.INFO: SMS (log driver) {"to":"+91${mobile}","message":"${message}"}`;
+
+  it('takes the newest SMS to this number with the text', () => {
+    const log = [
+      line('6000000001', 'Rice is approved'),
+      line('6000000002', 'Rice was not added'),
+      line('6000000001', 'Your code is 123456')
+    ].join('\n');
+    expect(lastSmsWith(log, '6000000001', /Rice is approved/)).toContain('Rice is approved');
+    expect(lastSmsWith(log, '6000000001', /was not added/)).toBeNull();
   });
 });

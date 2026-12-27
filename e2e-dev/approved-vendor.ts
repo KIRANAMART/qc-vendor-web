@@ -62,7 +62,7 @@ export async function createApprovedVendor(): Promise<ApprovedVendor> {
     [
       `$city = App\\Modules\\Stores\\Domain\\Models\\City::query()->where("code", "${CITY.code}")->sole();`,
       `$application = (new ${MODELS}\\VendorApplication)->forceFill(${application});`,
-      `$application->forceFill(["city_id" => $city->id, "sells" => [${MODELS.replace('Models', 'Enums')}\\ProductGroup::Grocery],`,
+      `$application->forceFill(["city_id" => $city->id, "sells" => [App\\Modules\\Partners\\Contracts\\ProductGroup::Grocery],`,
       `"number" => DB::scalar("select nextval(?)", ["partners.vendor_application_number"]), "submitted_at" => now()])->save();`,
       `$approval = new ${MODELS}\\VendorApplicationEvent(["by_name" => "E2E test", "happened_at" => now()]);`,
       `$vendor = app(App\\Modules\\Partners\\Application\\Vendors\\CreateVendorFromApplication::class)($application, $approval);`,

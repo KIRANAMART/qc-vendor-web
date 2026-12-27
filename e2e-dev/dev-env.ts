@@ -126,6 +126,24 @@ export function waitForSmsCode(mobile: string, seen: string | null = null) {
   );
 }
 
+/** The newest SMS to `mobile` (10 digits) with this text, or null. */
+export function lastSmsWith(log: string, mobile: string, text: RegExp): string | null {
+  const found = log
+    .split('\n')
+    .filter((line) => line.includes(`+91${mobile}`) && line.includes('"message":'))
+    .map((line) => line.split('"message":')[1]!);
+  return found.findLast((message) => text.test(message)) ?? null;
+}
+
+/** Waits for an SMS to `mobile` with this text (KAN-383). */
+export function waitForSms(mobile: string, text: RegExp) {
+  return poll(
+    `SMS to ${mobile} with ${text} (${smsLogCmd()})`,
+    () => lastSmsWith(run(smsLogCmd()), mobile, text),
+    60_000
+  );
+}
+
 /** Runs one line of PHP on the backend, for test data that has no screen here. No single quotes in it. */
 export function runTinker(php: string): string {
   return run(`${process.env.E2E_ARTISAN_CMD ?? DEFAULT_ARTISAN_CMD} tinker --execute='${php}'`);
