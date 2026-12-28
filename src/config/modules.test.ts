@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { getModule, modulesFor, VENDOR_MODULES } from './modules';
 
-const SHOP = ['listings.view', 'locations.view', 'profile.view'];
+const SHOP = ['listings.view', 'prices.view', 'locations.view', 'profile.view'];
 const OWNER = ['staff.view', 'staff.manage', 'orders.view', 'inventory.view', ...SHOP];
 const MANAGER = ['staff.view', 'orders.view', 'inventory.view', ...SHOP];
 const PACKER = ['orders.view', 'orders.pack'];
@@ -14,6 +14,7 @@ describe('VENDOR_MODULES', () => {
       'overview',
       'orders',
       'products',
+      'prices',
       'inventory',
       'locations',
       'staff',
@@ -36,6 +37,7 @@ describe('VENDOR_MODULES', () => {
       'overview',
       'orders',
       'products',
+      'prices',
       'inventory',
       'locations',
       'profile'

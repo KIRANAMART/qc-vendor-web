@@ -29,3 +29,7 @@ export const LOCATIONS_MANAGE = 'locations.manage';
 /** Products of the vendor, our catalog and its product requests (KAN-371). Owner and manager have both. */
 export const LISTINGS_VIEW = 'listings.view';
 export const LISTINGS_MANAGE = 'listings.manage';
+
+/** The vendor's own selling prices (KAN-441). Owner and manager have both. */
+export const PRICES_VIEW = 'prices.view';
+export const PRICES_MANAGE = 'prices.manage';

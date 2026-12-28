@@ -66,7 +66,7 @@ export function RequestAnswer({
           </>
         )}{' '}
         {listings.some((listing) => listing.status === 'to_finish') &&
-          'It goes on sale when its price and stock are set. Setting them here opens soon.'}
+          'It goes on sale when its price and stock are set. Set the price under Prices.'}
       </FormAlert>
     );
   }

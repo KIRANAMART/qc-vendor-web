@@ -320,12 +320,12 @@ const ROWS: Row[] = [
   ['floor_cleaner', 'Floor Cleaner, Lemon', null, 'cleaners', [['1 l', 180]]]
 ];
 
-const LOOSE = new Set(['vegetables', 'fruits']);
+export const LOOSE_CATEGORIES = new Set(['vegetables', 'fruits']);
 
 function products(): MockProduct[] {
   let sizeRow = 0;
   return ROWS.map(([id, name, by, category_id, sizes], i) => {
-    const loose = LOOSE.has(category_id);
+    const loose = LOOSE_CATEGORIES.has(category_id);
     const chilled = topOf(category_id).id === 'milk';
     return {
       id,
@@ -365,7 +365,8 @@ const SPECIAL: Record<string, Seed> = {
   onion_1: { paused: { at: '2026-12-20T05:00:00.000Z', ...RAMESH } },
   curd_2: { paused: { at: '2026-12-21T05:00:00.000Z', userId: 'vu_2', name: 'Sunita Sharma' } },
   turmeric_1: { price_paise: null, stock: null },
-  green_tea_1: { stock: null }
+  green_tea_1: { stock: null },
+  wheat_atta_2: { price_paise: 23_900 }
 };
 
 function listings(all: MockProduct[]): MockListing[] {

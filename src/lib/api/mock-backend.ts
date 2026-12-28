@@ -12,6 +12,7 @@ import {
 import { toVendorUser } from '@/lib/auth/adapters/mock';
 import { mockCatalog } from './mock-catalog';
 import { mockPartners } from './mock-partners';
+import { mockPricing } from './mock-pricing';
 import { problem } from './problem';
 
 type StaffResource = components['schemas']['VendorStaffResource'];
@@ -111,6 +112,17 @@ export async function mockBackend(
   }
   if (path[0] === 'catalog') {
     return mockCatalog({
+      method: req.method,
+      path: path.slice(1),
+      query: new URL(req.url).searchParams,
+      body: await readBody(req),
+      user: viewer,
+      permissions,
+      requestId
+    });
+  }
+  if (path[0] === 'pricing') {
+    return mockPricing({
       method: req.method,
       path: path.slice(1),
       query: new URL(req.url).searchParams,

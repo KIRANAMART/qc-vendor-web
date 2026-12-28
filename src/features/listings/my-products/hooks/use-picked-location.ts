@@ -6,7 +6,12 @@ import type { UrlState } from '../../shared/hooks/use-url-state';
 const KEY = 'qc-vendor-location';
 
 /** The location in the address, else the last one picked on this device, else the first open one. */
-export function usePickedLocation(locations: OwnLocation[], url: UrlState) {
+export function usePickedLocation(
+  locations: OwnLocation[],
+  url: UrlState,
+  /** Filters that make no sense at another location. */
+  reset: Record<string, null> = {}
+) {
   const find = (id: string | null) => locations.find((location) => location.id === id);
   const picked =
     find(url.get('location')) ??
@@ -22,7 +27,7 @@ export function usePickedLocation(locations: OwnLocation[], url: UrlState) {
       } catch {
         // Storage is off: it is just not remembered.
       }
-      url.replace({ location: id });
+      url.replace({ ...reset, location: id });
     }
   };
 }

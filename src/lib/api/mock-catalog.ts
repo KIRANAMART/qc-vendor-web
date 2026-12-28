@@ -47,21 +47,26 @@ export interface CatalogShop {
   locationIds: string[];
 }
 
-export function mockCatalog(call: CatalogCall): Response {
-  const { method, path, permissions, requestId, user } = call;
-  const fail: CatalogFail = (status, code, detail, extra) =>
-    problem(status, code, detail, { requestId, ...extra });
+export function shopOf(user: MockVendorUser): CatalogShop | null {
   const vendor = mockPartnersState().vendors.get(user.vendorId);
-  if (!vendor) return fail(404, 'NOT_FOUND', 'Not found.');
-  if (!permissions.includes(method === 'GET' ? 'listings.view' : 'listings.manage')) {
-    return fail(403, 'FORBIDDEN', 'You do not have permission to do this.');
-  }
-  const shop: CatalogShop = {
+  if (!vendor) return null;
+  return {
     id: user.vendorId,
     vendor,
     dark: vendor.profile.delivery_mode === 'dark_store_stock',
     locationIds: vendor.locations.map(({ id }) => id)
   };
+}
+
+export function mockCatalog(call: CatalogCall): Response {
+  const { method, path, permissions, requestId, user } = call;
+  const fail: CatalogFail = (status, code, detail, extra) =>
+    problem(status, code, detail, { requestId, ...extra });
+  const shop = shopOf(user);
+  if (!shop) return fail(404, 'NOT_FOUND', 'Not found.');
+  if (!permissions.includes(method === 'GET' ? 'listings.view' : 'listings.manage')) {
+    return fail(403, 'FORBIDDEN', 'You do not have permission to do this.');
+  }
   const [resource, id] = path;
   if (resource === 'listings') return listingCall(call, shop, fail);
   if (['product-requests', 'product-check', 'request-options'].includes(resource)) {
@@ -135,7 +140,7 @@ export function matches(product: MockProduct, search: string): boolean {
   );
 }
 
-const isIn = (categoryId: string, wanted: string): boolean => {
+export const isIn = (categoryId: string, wanted: string): boolean => {
   const category = MOCK_CATEGORIES.find(({ id }) => id === categoryId);
   if (!category) return false;
   return (
@@ -185,7 +190,7 @@ const TONES: Record<string, string> = {
   snacks: '%23f3ead7'
 };
 
-const imageOf = ({ id, name, category_id }: MockProduct): CatalogProduct['image'] => {
+export const imageOf = ({ id, name, category_id }: MockProduct): CatalogProduct['image'] => {
   const picture = mockPicture(name[0], TONES[topOf(category_id).id]);
   return {
     id: `img_${id}`,
@@ -245,9 +250,9 @@ function toDetails(
 
 // ---- Listings
 
-type Row = { listing: MockListing; product: MockProduct; size: MockSize };
+export type Row = { listing: MockListing; product: MockProduct; size: MockSize };
 
-function rowsOf(shop: CatalogShop): Row[] {
+export function rowsOf(shop: CatalogShop): Row[] {
   const { listings, products } = mockCatalogState();
   return listings
     .filter((l) => l.vendorId === shop.id && (l.locationId === null) === shop.dark)
@@ -333,7 +338,7 @@ function changeOne(row: Row, action: string, user: MockVendorUser): Change {
   return { row };
 }
 
-const ids = (value: unknown): string[] =>
+export const ids = (value: unknown): string[] =>
   Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
 
 export function addListings(
@@ -361,7 +366,11 @@ export function addListings(
         productId: product.id,
         sizeId,
         locationId,
-        price_paise: null,
+        // Sold at MRP only: the price is there from the start (KAN-441).
+        price_paise:
+          product.brand?.price_rule === 'mrp_only'
+            ? product.sizes.find(({ id }) => id === sizeId)!.mrp_paise
+            : null,
         stock: null,
         paused: null,
         open_orders: 0,

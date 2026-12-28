@@ -17,6 +17,7 @@ import { useRouter } from 'next/navigation';
 import { LoadFailed } from '@/components/load-failed';
 import { useLocationList } from '@/features/locations/api/use-location-list';
 import { useOwnProfile } from '@/features/profile/api/use-own-profile';
+import { NO_PRICE_PATH } from '@/features/pricing/lib/paths';
 import { ApiError } from '@/lib/api/api-error';
 import type { UrlState } from '../../shared/hooks/use-url-state';
 import { PRODUCTS_PATH } from '../../shared/lib/paths';
@@ -108,8 +109,8 @@ export function AddPanel({ productId, url }: { productId: string; url: UrlState 
                 close();
                 toast.success(message, {
                   action: {
-                    label: 'My products',
-                    onClick: () => router.push(`${PRODUCTS_PATH}?status=to_finish`)
+                    label: 'Set prices',
+                    onClick: () => router.push(NO_PRICE_PATH)
                   }
                 });
               }}

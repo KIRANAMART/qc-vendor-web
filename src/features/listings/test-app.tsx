@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { vi } from 'vitest';
 import { mockBackend } from '@/lib/api/mock-backend';
 import { resetMockCatalog } from '@/lib/api/mock-catalog-store';
+import { resetMockPricing } from '@/lib/api/mock-pricing-store';
 import { resetMockPartners } from '@/lib/api/mock-partners-store';
 import { mockAuthAdapter } from '@/lib/auth/adapters/mock';
 import { MOCK_PASSWORD, resetMockState } from '@/lib/auth/adapters/mock-store';
@@ -25,6 +26,7 @@ export async function startBackend(
   resetMockState();
   resetMockPartners();
   resetMockCatalog();
+  resetMockPricing();
   localStorage.clear();
   Element.prototype.scrollIntoView = vi.fn();
   const { tokens } = await mockAuthAdapter.login(who, MOCK_PASSWORD, false);

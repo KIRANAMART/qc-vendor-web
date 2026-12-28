@@ -84,6 +84,16 @@ e2e-dev/                       Playwright test against the real dev stack (not C
 - Stock in our dark stores: no location anywhere on these screens.
 - The add button says what is missing: a size nobody added yet, or only a location (`catalog/lib/add-label.ts`, KAN-383).
 
+## Prices (KAN-445)
+- `src/features/pricing`, one page `/prices`: every pack size the vendor sells at one location (or in the city, for stock in our dark stores), changed right in the list. Permissions `prices.view` / `prices.manage` (owner, manager).
+- **Rupees become paise only in `schemas/rupees.ts`** (`toRupeeText` goes the other way). State and requests hold integer paise with GST. Never do math with the typed text.
+- What is typed lives in `hooks/use-price-edits.ts`, not in the rows, so search, tabs and pages lose nothing. Another location or page asks first (`useLeaveGuard` with `isSafe`).
+- `schemas/price.ts` checks above MRP and below the lowest allowed price (`lowest_price_paise` of the backend) while typing. The backend checks again and answers **per price** (`done`, `failed`): good ones are saved, the others keep their text and the reason.
+- Each price is sent with its `version`. `PRICE_VERSION_CONFLICT` = a colleague was faster: the row is loaded again and the vendor decides.
+- More than 50% away from the price of now is asked once (`unusual-dialog.tsx`), then sent with `confirm_unusual`.
+- Panels live in the address: `?history=<listing>`, `?mrp=<listing>`; one product: `?listing=` (`pricePath()`).
+- MRP is never changed by a vendor. A higher printed MRP is a request with a photo, which goes through `/api/catalog/photos`.
+
 ## Session renewal (KAN-383)
 - **A refresh token works once.** Pages, tabs and uploads that find the 15 min token ended at the same moment share one refresh through `refreshOnce` (kept 30 s in the memory of this server). More than one replica needs a shared store first, for example Redis.
 - **Only a refused token (401, 403) signs out.** When the backend is down or says "too many requests", the cookies stay and the page shows `error.tsx`. `getCurrentVendorUser()` returns null in that case; `requireVendorUser()` throws.

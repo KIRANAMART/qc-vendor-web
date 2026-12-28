@@ -8,14 +8,16 @@ import {
   DropdownMenuTrigger
 } from '@kiranamart/ui-web';
 import { MoreHorizontal } from 'lucide-react';
+import Link from 'next/link';
 import { useState } from 'react';
 import type { OwnLocation } from '@/features/locations/types';
+import { pricePath } from '@/features/pricing/lib/paths';
 import { listingName } from '../../shared/lib/names';
 import type { Listing } from '../../types';
 import { CopyDialog } from './copy-dialog';
 import { RemoveDialog } from './remove-dialog';
 
-/** Row menu. Change price (KAN-83) and Change stock (KAN-84) join it with their own tickets. */
+/** Row menu. Change stock (KAN-84) joins it with its own ticket. */
 export function ListingActions({
   listing,
   locations,
@@ -43,6 +45,7 @@ export function ListingActions({
         </DropdownMenuTrigger>
         <DropdownMenuContent align='end' className='min-w-48'>
           {onSelect && <DropdownMenuItem onClick={onSelect}>Select</DropdownMenuItem>}
+          <DropdownMenuItem render={<Link href={pricePath(listing)}>Change price</Link>} />
           {locations.length > 1 && (
             <DropdownMenuItem onClick={() => setOpen('copy')}>
               Copy to other locations

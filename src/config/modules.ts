@@ -2,6 +2,7 @@ import {
   LayoutDashboard,
   type LucideIcon,
   MapPin,
+  IndianRupee,
   Package,
   ShoppingBag,
   Store,
@@ -13,7 +14,15 @@ import {
 // are all built from it, so a new module is added here once. `permission` (KAN-169) hides a
 // module from users without that backend permission; the page itself also refuses them (403).
 export type VendorModule = {
-  code: 'overview' | 'orders' | 'products' | 'inventory' | 'locations' | 'staff' | 'profile';
+  code:
+    | 'overview'
+    | 'orders'
+    | 'products'
+    | 'prices'
+    | 'inventory'
+    | 'locations'
+    | 'staff'
+    | 'profile';
   label: string;
   /** One line shown on the overview card. */
   summary: string;
@@ -53,9 +62,18 @@ export const VENDOR_MODULES: readonly VendorModule[] = [
     section: 'main'
   },
   {
+    code: 'prices',
+    label: 'Prices',
+    summary: 'Your selling price of every product, with GST.',
+    href: '/prices',
+    icon: IndianRupee,
+    permission: 'prices.view',
+    section: 'main'
+  },
+  {
     code: 'inventory',
     label: 'Inventory',
-    summary: 'Stock levels and prices of your products.',
+    summary: 'Stock levels of your products.',
     href: '/inventory',
     icon: Package,
     permission: 'inventory.view',
