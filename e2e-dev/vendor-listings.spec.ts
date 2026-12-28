@@ -1,8 +1,8 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
-import { CITY, createApprovedVendor, setCityLive, type ApprovedVendor } from './approved-vendor';
+import { createApprovedVendor, setCityLive, type ApprovedVendor } from './approved-vendor';
 import { waitForSms } from './dev-env';
 import { drawPhoto } from './photos';
-import { endAccessToken, savePassword, signIn, waitForCalls } from './portal';
+import { addLocation, endAccessToken, savePassword, signIn, waitForCalls } from './portal';
 import { BACK, checkFirst, fillForm, FRONT, pickPhoto, sendForm, uploaded } from './request-form';
 import { StaffPortal } from './staff-portal';
 
@@ -53,36 +53,6 @@ const loads = (image: ReturnType<Page['locator']>) =>
     .poll(() => image.evaluate((one: HTMLImageElement) => one.complete && one.naturalWidth > 0))
     .toBe(true);
 
-/** Only name, address and pin: no hours, so no customer can order there. */
-async function addLocation(name: string, east: number) {
-  const status = await page.evaluate(
-    async (body) =>
-      (
-        await fetch('/api/backend/vendor/v1/partners/locations', {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(body)
-        })
-      ).status,
-    {
-      name,
-      building_street: 'Test jetty 2',
-      area: 'Kavaratti',
-      pincode: '682555',
-      latitude: CITY.latitude,
-      longitude: CITY.longitude + east,
-      landmark: null,
-      contact_name: 'Test Contact',
-      contact_phone: `+91${vendor.owner.mobile}`,
-      radius_km: null,
-      delivery_minutes: null,
-      hours: null,
-      closures: []
-    }
-  );
-  expect(status, name).toBe(201);
-}
-
 test.beforeAll(async ({ browser }) => {
   test.setTimeout(180_000);
   // Makes the city if it is missing. It stays closed: this test needs no customers.
@@ -95,8 +65,8 @@ test.beforeAll(async ({ browser }) => {
   await expect(page.getByText('Password set. Sign in with your new password.')).toBeVisible();
   await signIn(page, vendor.owner.mobile, PASSWORD, '/login?next=%2Fproducts');
   await expect(page).toHaveURL(/\/products$/);
-  await addLocation(MAIN, 0);
-  await addLocation(SECOND, 0.01);
+  await addLocation(page, vendor.owner.mobile, MAIN);
+  await addLocation(page, vendor.owner.mobile, SECOND, 0.01);
 });
 
 test.afterAll(async () => {

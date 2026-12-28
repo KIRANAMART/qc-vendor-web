@@ -101,6 +101,28 @@ export class StaffPortal {
     await expect(this.page.getByRole('main')).toContainText(message);
   }
 
+  /** Our staff look at the photo of the printed MRP and approve the new one (KAN-449). */
+  async approveMrp(shopName: string, size: string, mrp: string) {
+    await this.page.goto('/dashboard/pricing/mrp-requests');
+    const row = this.page
+      .getByRole('table', { name: 'MRP requests' })
+      .getByRole('row')
+      .filter({ hasText: shopName });
+    await row.getByRole('button', { name: `Check ${size}` }).click();
+    const panel = this.page.getByRole('dialog', { name: 'Check new MRP' });
+    // The photo comes from the private bucket.
+    await expect
+      .poll(() =>
+        panel
+          .getByRole('img', { name: `Pack of ${size}` })
+          .evaluate((image: HTMLImageElement) => image.complete && image.naturalWidth > 0)
+      )
+      .toBe(true);
+    await panel.getByRole('checkbox', { name: `I read ${mrp} on the photo` }).click();
+    await panel.getByRole('button', { name: `Approve ${mrp}` }).click();
+    await expect(this.page.getByText(`The MRP of ${size} is ${mrp}`)).toBeVisible();
+  }
+
   /** Takes every product with this name off sale. A product that was on sale can't be deleted. */
   async hideProducts(name: string) {
     const { body } = await this.call('GET', `/products?search=${encodeURIComponent(name)}`);

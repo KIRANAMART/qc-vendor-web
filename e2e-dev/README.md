@@ -1,10 +1,10 @@
-# Dev end-to-end tests: vendor login and staff (KAN-175), registration (KAN-324), locations (KAN-325), products (KAN-383)
+# Dev end-to-end tests: vendor login and staff (KAN-175), registration (KAN-324), locations (KAN-325), products (KAN-383), prices (KAN-449)
 
 `pnpm test:e2e:dev` runs `e2e-dev/*.spec.ts` with Playwright against the **real dev stack**:
 browser -> https://vendor.<domain> (AUTH_MODE=laravel) -> Kong -> qc-backend `/vendor/v1`.
 Not part of CI: the staff test creates two new test stores with `php artisan identity:create-vendor-owner` in the API pod
 and reads the set-password / reset links from the backend logs (`SMS_DRIVER=log`, `MAIL_MAILER=log`), all with
-kubectl. Only the products test needs an account: a staff login of the admin web. Test data: mobiles `6xxxxxxxxx`, emails `e2e-...@kiranamart.test`.
+kubectl. Only the products and prices tests need an account: a staff login of the admin web. Test data: mobiles `6xxxxxxxxx`, emails `e2e-...@kiranamart.test`.
 
 `vendor-staff.spec.ts` covers: owner sets a password from the invite and logs in (httpOnly cookies, silent refresh); owner adds a packer,
 the packer logs in, has no Staff menu and gets 403 on the staff pages and the staff API; store B can't find, open or
@@ -25,10 +25,16 @@ type the position.
 
 `vendor-listings.spec.ts` covers products across the vendor web **and the admin web**: a new vendor with two locations asks
 for a product we do not have, with a 9 MB photo; staff find it in the approval queue and approve it; the vendor gets the
-SMS and sells it at the chosen location ("To finish", because prices and stock come with KAN-83 and KAN-84); a catalog
+SMS and sells it at the chosen location ("To finish", because it has no price yet and stock comes with KAN-84); a catalog
 product is added at the second location; several pages at once after the 15 minute token ended keep the session; a
 rejected request is corrected and sent again; staff add it to the product we have as a new size; a request is taken back;
 a listing is removed, copied and stopped by us.
+
+`vendor-prices.spec.ts` (KAN-449) covers: a new vendor sets the price of its own product; above the MRP and more than 60% below it are
+refused; a change of more than half is asked first; the history; a price saved in another tab is not written over; copy to the
+second location. **A second vendor** opens the same addresses and calls the API with the same id, and can neither see nor change
+anything. Then a new printed MRP: photo to the private bucket, our staff approve it in the admin web, the vendor gets the SMS and
+raises its price. Same needs as `vendor-listings`. Every run leaves two vendors and one hidden product of the first one.
 
 ## Run (needs the SSH tunnel + KUBECONFIG of qc-infra-terraform docs/k3s.md)
 ```bash
@@ -38,8 +44,8 @@ pnpm test:e2e:dev vendor-registration  # only one file
 | Variable | Default | Meaning |
 |---|---|---|
 | `E2E_BASE_URL` | `https://vendor.130-210-93-66.sslip.io` | vendor web to test |
-| `E2E_ADMIN_URL` | `https://admin.130-210-93-66.sslip.io` | admin web, for the products test |
-| `E2E_STAFF_IDENTIFIER` | none | staff login that may approve products (platform scope), for the products test |
+| `E2E_ADMIN_URL` | `https://admin.130-210-93-66.sslip.io` | admin web, for the products and prices tests |
+| `E2E_STAFF_IDENTIFIER` | none | staff login that may approve products (platform scope), for the products and prices tests |
 | `E2E_STAFF_PASSWORD` | none | its password; never write it in a file |
 | `E2E_API_URL` | `https://api.130-210-93-66.sslip.io` | customer API for the serviceability check |
 | `E2E_ARTISAN_CMD` | `kubectl -n kiranamart-dev exec deploy/qc-backend-api -- php artisan` | runs artisan on the backend |
