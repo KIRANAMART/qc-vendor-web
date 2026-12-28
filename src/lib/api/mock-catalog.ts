@@ -15,6 +15,7 @@ import {
 } from './mock-catalog-store';
 import { mockPartnersState, type MockVendor } from './mock-partners-store';
 import { mockProductRequests } from './mock-product-requests';
+import { isSoldOut } from './mock-stock-store';
 import { problem } from './problem';
 
 type Schemas = components['schemas'];
@@ -295,8 +296,8 @@ export function toListing(row: Row, rows: Row[], user: MockVendorUser): Listing 
       by_you: listing.paused.userId === user.id
     },
     price_paise: listing.price_paise,
-    stock: listing.stock,
-    out_of_stock: listing.stock === 0,
+    stock: isSoldOut(listing) ? 0 : listing.stock,
+    out_of_stock: listing.stock === 0 || isSoldOut(listing),
     also_at: rows
       .filter((other) => other.size === size && other.listing !== listing)
       .map((other) => ({

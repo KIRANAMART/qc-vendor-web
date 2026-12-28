@@ -33,3 +33,7 @@ export const LISTINGS_MANAGE = 'listings.manage';
 /** The vendor's own selling prices (KAN-441). Owner and manager have both. */
 export const PRICES_VIEW = 'prices.view';
 export const PRICES_MANAGE = 'prices.manage';
+
+/** Stock of the vendor, counted by hand or with a file (KAN-502). Owner and manager have both. */
+export const INVENTORY_VIEW = 'inventory.view';
+export const INVENTORY_MANAGE = 'inventory.manage';

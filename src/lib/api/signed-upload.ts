@@ -2,7 +2,8 @@
 // backend checks it. All three steps run here on the server, not in the browser:
 // - Oracle Object Storage has no CORS setting for a bucket (KAN-324), and none is needed this way;
 // - the browser sends one request, so its progress bar is the real upload.
-// Used for KYC files (src/lib/registration) and photos of product requests (src/lib/catalog).
+// Used for KYC files (src/lib/registration), photos of product requests (src/lib/catalog) and stock
+// files (src/lib/inventory).
 import { forwardToBackend, type ForwardOptions } from './forward-to-backend';
 import { problem } from './problem';
 
@@ -16,8 +17,10 @@ interface UploadLink {
 }
 
 export interface SignedUpload {
-  /** Path of the backend's uploads: POST here, then POST <id>/complete. */
+  /** Path of the backend's uploads: POST here, then POST <id>/<finish>. */
   uploads: string[];
+  /** The step after the file arrived. */
+  finish?: 'complete' | 'check';
   maxBytes: number;
   tooLarge: (bytes: number) => Response;
   /** What the backend wants to know before it gives a link. */
@@ -28,7 +31,7 @@ export interface SignedUpload {
 
 export async function signedUpload(
   req: Request,
-  { uploads, maxBytes, tooLarge, describe, mockPut }: SignedUpload,
+  { uploads, finish = 'complete', maxBytes, tooLarge, describe, mockPut }: SignedUpload,
   options: ForwardOptions = {}
 ): Promise<Response> {
   const announced = Number(req.headers.get('content-length'));
@@ -44,7 +47,7 @@ export async function signedUpload(
   if (!saved) {
     return problem(502, 'UPLOAD_FAILED', "We couldn't save the file. Try again in a few minutes.");
   }
-  return forwardToBackend(post(req), [...uploads, link.id, 'complete'], options);
+  return forwardToBackend(post(req), [...uploads, link.id, finish], options);
 }
 
 /** The same caller (cookie, browser IP, request id), as a JSON call to the backend. */

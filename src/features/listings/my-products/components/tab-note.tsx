@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { FormAlert } from '@/features/auth/components/form-alert';
+import { NOT_COUNTED_PATH } from '@/features/inventory/shared/lib/paths';
 import { NO_PRICE_PATH } from '@/features/pricing/lib/paths';
 import { plural } from '../../shared/lib/names';
 import type { ListingStatus } from '../../types';
@@ -27,7 +28,14 @@ export function TabNote({ status, count }: { status?: ListingStatus; count: numb
         >
           Set prices
         </Link>
-        . Counting stock opens soon.
+        {' or '}
+        <Link
+          href={NOT_COUNTED_PATH}
+          className='text-primary font-medium underline underline-offset-4'
+        >
+          count the stock
+        </Link>
+        .
       </FormAlert>
     );
   }

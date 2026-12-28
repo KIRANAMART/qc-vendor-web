@@ -17,6 +17,7 @@ import type { UrlState } from '@/features/listings/shared/hooks/use-url-state';
 import { plural } from '@/features/listings/shared/lib/names';
 import { CATALOG_PATH } from '@/features/listings/shared/lib/paths';
 import type { OwnLocation } from '@/features/locations/types';
+import { NOT_COUNTED_PATH } from '@/features/inventory/shared/lib/paths';
 import { useLeaveGuard } from '@/lib/forms/use-leave-guard';
 import { usePriceList } from '../api/use-price-list';
 import { usePriceEdits } from '../hooks/use-price-edits';
@@ -167,10 +168,17 @@ export function PriceList({
             <NothingHere
               title={filtered ? 'No products match' : 'Every product has a price'}
               action={
-                filtered && (
+                filtered ? (
                   <Button variant='outline' size='lg' onClick={() => url.replace(NO_FILTER)}>
                     Clear filters
                   </Button>
+                ) : (
+                  <Link
+                    href={NOT_COUNTED_PATH}
+                    className={cn(buttonVariants({ variant: 'outline', size: 'lg' }))}
+                  >
+                    Count the stock
+                  </Link>
                 )
               }
             >

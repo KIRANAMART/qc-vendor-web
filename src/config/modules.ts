@@ -73,7 +73,7 @@ export const VENDOR_MODULES: readonly VendorModule[] = [
   {
     code: 'inventory',
     label: 'Inventory',
-    summary: 'Stock levels of your products.',
+    summary: 'How many pieces you have, what is low and sold out.',
     href: '/inventory',
     icon: Package,
     permission: 'inventory.view',

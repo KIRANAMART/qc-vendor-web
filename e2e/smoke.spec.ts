@@ -23,7 +23,7 @@ test('overview renders the vendor shell with design system styles', async ({ pag
   await expect(page.locator('html')).toHaveAttribute('lang', 'en-IN');
 });
 
-test('sidebar navigates to Orders and Inventory placeholders', async ({ page }) => {
+test('sidebar navigates to the Orders placeholder and Inventory', async ({ page }) => {
   await signIn(page, OWNER);
   const nav = page.getByRole('navigation', { name: 'Main' });
 
@@ -35,8 +35,8 @@ test('sidebar navigates to Orders and Inventory placeholders', async ({ page }) 
 
   await nav.getByRole('link', { name: 'Inventory' }).click();
   await expect(page).toHaveURL(/\/inventory$/);
-  await expect(page).toHaveTitle('Inventory | KiranaMart Vendor');
-  await expect(page.getByText('Inventory coming soon')).toBeVisible();
+  await expect(page).toHaveTitle('Stock | KiranaMart Vendor');
+  await expect(page.getByRole('heading', { level: 1, name: 'Stock' })).toBeVisible();
 });
 
 test('overview cards link to the modules', async ({ page }) => {

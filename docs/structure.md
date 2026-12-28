@@ -9,7 +9,7 @@ src/
       layout.tsx               requireVendorUser(): signed-in vendor user, menu from their permissions
       page.tsx                 overview
       orders/page.tsx          orders (placeholder)
-      inventory/page.tsx       inventory (placeholder)
+      inventory/page.tsx       stock (KAN-506), with low-stock/ and files/
       profile/                 business profile, profile/edit = shop details (KAN-321)
       locations/               list and map, new, [id] (read), [id]/edit (KAN-321)
       staff/                   owner only: list, new, [id]/edit (KAN-169)
@@ -74,7 +74,7 @@ e2e-dev/                       Playwright test against the real dev stack (not C
 - Vendors with stock in our dark stores (`delivery_mode: dark_store_stock`) have no hours, area, switch or map.
 
 ## Products and product requests (KAN-377)
-- **One listing = one pack size at one location.** The backend says if it is `live`, `paused`, `to_finish` or `stopped`; `my-products/lib/status.ts` only puts it into words. Our own switch works on live and paused ones. Until prices (KAN-83) and stock (KAN-84) exist, new listings stay `to_finish`.
+- **One listing = one pack size at one location.** The backend says if it is `live`, `paused`, `to_finish` or `stopped`; `my-products/lib/status.ts` only puts it into words. Our own switch works on live and paused ones. A new listing stays `to_finish` until it has a price and was counted.
 - **Bulk calls answer `done` and `failed`.** Always show both (`my-products/lib/results.ts`). Removing one product uses the bulk call too, because it can cover other locations.
 - **The address holds the state** of the lists (`shared/hooks/use-url-state.ts`): search, category, tab, page, and the open add panel (`?add=`), so Back and a shared link work. The picked location is also kept in the browser.
 - **Check first, then the form.** `/products/requests/new` asks for a barcode or name and shows what we have (`requests/components/check-answer.tsx`). The form opens with `?name=` or `?barcode=`, or with a draft.
@@ -93,6 +93,16 @@ e2e-dev/                       Playwright test against the real dev stack (not C
 - More than 50% away from the price of now is asked once (`unusual-dialog.tsx`), then sent with `confirm_unusual`.
 - Panels live in the address: `?history=<listing>`, `?mrp=<listing>`; one product: `?listing=` (`pricePath()`).
 - MRP is never changed by a vendor. A higher printed MRP is a request with a photo, which goes through `/api/catalog/photos`.
+
+## Stock (KAN-506)
+- `src/features/inventory`, one folder per screen: `stock` (`/inventory`), `low-stock`, `stock-files` (`/inventory/files`), and `shared`. Permissions `inventory.view` / `inventory.manage` (owner, manager). Packers have neither, so they get 403.
+- **Three numbers:** on the shelf (typed by the vendor), in orders (promised), to sell (the difference, 0 while marked sold out). The backend works out the status; never compute it here.
+- What is typed lives in `stock/hooks/use-count-edits.ts`, not in the rows, so search, tabs and pages lose nothing. Each number is sent with the one it was typed over (`seen_on_hand`); the answer is **per number** (`done`, `failed`). More than 500 on top is asked once, then sent with `confirm_unusual`.
+- **Sold out switch** works at once with Undo in the message. The number stays. A new number never switches it on again.
+- New goods are sent with an `idempotency_key`, so a second click or a retry adds them only once.
+- Panels live in the address and work on every stock screen: `?add=`, `?level=`, `?orders=`, `?history=` (`shared/components/stock-panels.tsx`), `?levels=1` on Low stock. One product: `?listing=` (`stockPath()`).
+- Goods in our dark stores (`delivery_mode: dark_store_stock`): only to look at, per store; the low stock level is the vendor's own. No files.
+- **Files:** the browser reads the CSV first (`src/lib/inventory/stock-files.ts`: columns, rows, which location), then browser -> `/api/inventory/stock-files` -> bucket -> check. `/inventory/files/SF-000012` is check, saving and result in one page; it asks again every 3 s while the backend works. After one hour a check has to be done again. What a state means is only in `stock-files/lib/file-state.ts`.
 
 ## Session renewal (KAN-383)
 - **A refresh token works once.** Pages, tabs and uploads that find the 15 min token ended at the same moment share one refresh through `refreshOnce` (kept 30 s in the memory of this server). More than one replica needs a shared store first, for example Redis.

@@ -34,6 +34,10 @@ With the real backend: `AUTH_MODE=laravel`, `VENDOR_API_URL=http://localhost:800
 
 With `AUTH_MODE=mock` the same products have prices on `/prices`. Turmeric Powder, 100 g still needs one, its brand allows at most 10% off, Nandi Dairy is sold at MRP only, and one MRP request was rejected. Prices stay in memory.
 
+## Stock (KAN-506)
+
+With `AUTH_MODE=mock` the same products have stock on `/inventory`. At Jayanagar, Toned Milk 500 ml has 8 pieces in orders, all of Maida 500 g is promised, Ginger Biscuits are marked sold out, and Green Tea was never counted. Farah (90000 00004) sees goods in our dark stores. To try a file: `/inventory/files`, download the list, change a number, upload it. Stock stays in memory.
+
 ## Products and requests (KAN-377)
 With `AUTH_MODE=mock` the owner and the manager of Sharma Kirana (first two logins) have about 30 made-up products and seven requests, one for each answer. Search the catalog for `floor` (not registered for it) or `dragon` (we don't have it). In a new request, `basmati rice` is found, `oat drink` has something similar and `ragi flour` was asked for already. Photos need at least 800 x 800 px and are not kept. Restart `pnpm dev` to reset the data.
 
